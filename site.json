@@ -1,9 +1,9 @@
 {
  "title": "Chaplain Games",
- "tagline": "Small, experimental games about chaplaincy: sitting with someone who is grieving, listening, keeping a confidence, carrying moral weight. Each one runs in a phone or computer browser.",
+ "tagline": "Small, experimental games about chaplaincy: sitting with someone who is grieving, listening, keeping a confidence, carrying moral weight. Each one runs in a phone or computer browser. Everything here is an experimental draft, not training, clinical guidance or a substitute for supervision, and it doesn't speak for any chaplaincy body, school or service.",
  "base": "https://david-i-schwartz.github.io/chaplain-games-site/",
  "accent": "#5B4B8A",
- "foot": "Everything here is an experimental draft, not training, clinical guidance or a substitute for supervision, and it doesn't speak for any chaplaincy body, school or service. Each game is one HTML file that runs in your browser. Nothing you do in a game is uploaded. Build tools licensed under GPL-3.0.",
+ "foot": "Each game is one HTML file that runs in your browser. Nothing you do in a game is uploaded. Build tools licensed under GPL-3.0.",
  "sections": [
   {
    "name": "Games",
