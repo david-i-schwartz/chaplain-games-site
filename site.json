@@ -1,0 +1,57 @@
+{
+ "title": "Chaplain Games",
+ "tagline": "Small, experimental games about chaplaincy: sitting with someone who is grieving, listening, keeping a confidence, carrying moral weight. Each one runs in a phone or computer browser.",
+ "base": "https://david-i-schwartz.github.io/chaplain-games-site/",
+ "accent": "#5B4B8A",
+ "foot": "Everything here is an experimental draft, not training, clinical guidance or a substitute for supervision, and it doesn't speak for any chaplaincy body, school or service. Each game is one HTML file that runs in your browser. Nothing you do in a game is uploaded. Build tools licensed under GPL-3.0.",
+ "sections": [
+  {
+   "name": "Games",
+   "blurb": "Games about chaplaincy, made with Claude. A game made with Sandra Katz goes up here only once Sandra and Dave both say it can be public."
+  }
+ ],
+ "readme": [
+  "# Chaplain Games",
+  "",
+  "Small, experimental games about chaplaincy, made by Dave Schwartz and Sandra Katz with Claude.",
+  "",
+  "Site: https://david-i-schwartz.github.io/chaplain-games-site/",
+  "",
+  "**Everything here is an experiment.** These are early, rough drafts. Most have not been reviewed by chaplains or educators or checked on every phone and browser. They are not training, clinical guidance or a substitute for supervision, and they don't speak for any chaplaincy body, school or service.",
+  "",
+  "## Games",
+  "",
+  "__APPS__",
+  "",
+  "## Credits",
+  "",
+  "- **Sitting Still:** Idea by Sandra Katz and Dave Schwartz. Built by Dave Schwartz with Claude.",
+  "- **One Way:** rebuilt by Dave Schwartz with Claude from a game made at the APC 2026 Chaplain Game Jam; the game's own Credits say more.",
+  "",
+  "## How it works",
+  "",
+  "- `src/` holds the published copy of each game, one HTML file each. `site.json` lists them.",
+  "- `node tools/cli.js site site.json .` builds a folder for each game and the front page. To add, update or remove a game, follow `AGENTS.md`.",
+  "- Drafts are kept elsewhere, privately. A game is copied here only once it's approved to be public.",
+  "",
+  "## License",
+  "",
+  "The build tools in `tools/` are licensed under the GNU General Public License v3.0 (see `LICENSE`). The games themselves are by Sandra Katz and Dave Schwartz; ask before reusing one."
+ ],
+ "apps": [
+  {
+   "file": "src/sitting-still.html",
+   "folder": "sitting-still",
+   "section": "Games"
+  },
+  {
+   "file": "src/one-way.html",
+   "folder": "one-way",
+   "code": "ONE",
+   "name": "One Way",
+   "tagline": "A tiny game: a stick figure, a path, a blank gravestone and one direction.",
+   "accent": "#4C6848",
+   "section": "Games"
+  }
+ ]
+}
