@@ -3,6 +3,9 @@
   "storage_prefixes": {
     "sitting-still": [
       "still:"
+    ],
+    "robin-franklin": [
+      "robin:"
     ]
   },
   "waivers": []

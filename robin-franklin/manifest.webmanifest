@@ -1,0 +1,28 @@
+{
+  "name": "ROBIN: Robin Franklin, Action Chaplain",
+  "short_name": "ROBIN",
+  "description": "Gear up an action-hero chaplain for battle. Then report for the first mission, where none of it is what the job needs.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3F5F8",
+  "theme_color": "#8A3324",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
