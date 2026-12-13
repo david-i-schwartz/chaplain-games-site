@@ -11,11 +11,13 @@ Site: https://david-i-schwartz.github.io/chaplain-games-site/
 ### Games
 
 - [`sitting-still/`](https://david-i-schwartz.github.io/chaplain-games-site/sitting-still/): STILL, Sitting Still
+- [`robin-franklin/`](https://david-i-schwartz.github.io/chaplain-games-site/robin-franklin/): ROBIN, Robin Franklin, Action Chaplain
 - [`one-way/`](https://david-i-schwartz.github.io/chaplain-games-site/one-way/): ONE, One Way
 
 ## Credits
 
 - **Sitting Still:** Idea by Sandra Katz and Dave Schwartz. Built by Dave Schwartz with Claude.
+- **Robin Franklin, Action Chaplain:** Idea by S. Katz, Dave Schwartz and Robin Franklin. Built by Dave Schwartz with Claude.
 - **One Way:** rebuilt by Dave Schwartz with Claude from a game made at the APC 2026 Chaplain Game Jam; the game's own Credits say more.
 
 ## How it works

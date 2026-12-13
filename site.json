@@ -26,6 +26,7 @@
   "## Credits",
   "",
   "- **Sitting Still:** Idea by Sandra Katz and Dave Schwartz. Built by Dave Schwartz with Claude.",
+  "- **Robin Franklin, Action Chaplain:** Idea by S. Katz, Dave Schwartz and Robin Franklin. Built by Dave Schwartz with Claude.",
   "- **One Way:** rebuilt by Dave Schwartz with Claude from a game made at the APC 2026 Chaplain Game Jam; the game's own Credits say more.",
   "",
   "## How it works",
@@ -42,6 +43,11 @@
   {
    "file": "src/sitting-still.html",
    "folder": "sitting-still",
+   "section": "Games"
+  },
+  {
+   "file": "src/robin-franklin.html",
+   "folder": "robin-franklin",
    "section": "Games"
   },
   {
