@@ -1,0 +1,28 @@
+{
+  "name": "TLDR: TLDR Chaplain",
+  "short_name": "TLDR",
+  "description": "The Five Minute Chaplain. Walk into a hospital room, pick a bubble, and see how the person in the bed answers.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3F5F8",
+  "theme_color": "#4F6D7A",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
