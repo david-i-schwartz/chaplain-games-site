@@ -13,6 +13,7 @@ Site: https://david-i-schwartz.github.io/chaplain-games-site/
 - [`sitting-still/`](https://david-i-schwartz.github.io/chaplain-games-site/sitting-still/): STILL, Sitting Still
 - [`robin-franklin/`](https://david-i-schwartz.github.io/chaplain-games-site/robin-franklin/): ROBIN, Robin Franklin, Action Chaplain
 - [`tldr-chaplain/`](https://david-i-schwartz.github.io/chaplain-games-site/tldr-chaplain/): TLDR, TLDR Chaplain
+- [`listeners-challenge/`](https://david-i-schwartz.github.io/chaplain-games-site/listeners-challenge/): LC, Listener's Challenge
 - [`one-way/`](https://david-i-schwartz.github.io/chaplain-games-site/one-way/): ONE, One Way
 
 ## Credits
@@ -20,6 +21,7 @@ Site: https://david-i-schwartz.github.io/chaplain-games-site/
 - **Sitting Still:** Idea by Sandra Katz and Dave Schwartz. Built by Dave Schwartz with Claude.
 - **Robin Franklin, Action Chaplain:** Idea by S. Katz, Dave Schwartz and Robin Franklin. Built by Dave Schwartz with Claude.
 - **TLDR Chaplain (The Five Minute Chaplain):** Idea by Dave Schwartz. Built by Dave Schwartz with Claude.
+- **Listener's Challenge:** Idea by S. Katz. Built by Dave Schwartz with Claude.
 - **One Way:** rebuilt by Dave Schwartz with Claude from a game made at the APC 2026 Chaplain Game Jam; the game's own Credits say more.
 
 ## How it works
