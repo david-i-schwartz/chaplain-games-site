@@ -14,6 +14,10 @@ Site: https://david-i-schwartz.github.io/chaplain-games-site/
 - [`robin-franklin/`](https://david-i-schwartz.github.io/chaplain-games-site/robin-franklin/): ROBIN, Robin Franklin, Action Chaplain
 - [`tldr-chaplain/`](https://david-i-schwartz.github.io/chaplain-games-site/tldr-chaplain/): TLDR, TLDR Chaplain
 - [`listeners-challenge/`](https://david-i-schwartz.github.io/chaplain-games-site/listeners-challenge/): LC, Listener's Challenge
+- [`four-chaplains/`](https://david-i-schwartz.github.io/chaplain-games-site/four-chaplains/): FC, The Four Chaplains
+- [`chaplain-layer/`](https://david-i-schwartz.github.io/chaplain-games-site/chaplain-layer/): CHAP, The Chaplain Layer
+- [`need-to-know/`](https://david-i-schwartz.github.io/chaplain-games-site/need-to-know/): NTK, Need to Know
+- [`naming-the-weight/`](https://david-i-schwartz.github.io/chaplain-games-site/naming-the-weight/): MORAL, Naming the Weight
 - [`one-way/`](https://david-i-schwartz.github.io/chaplain-games-site/one-way/): ONE, One Way
 
 ## Credits
@@ -22,6 +26,10 @@ Site: https://david-i-schwartz.github.io/chaplain-games-site/
 - **Robin Franklin, Action Chaplain:** Idea by S. Katz, Dave Schwartz, and Robin Franklin. Built by Dave Schwartz with Claude.
 - **TLDR Chaplain (The Five Minute Chaplain):** Idea by Dave Schwartz. Built by Dave Schwartz with Claude.
 - **Listener's Challenge:** Idea by S. Katz. Built by Dave Schwartz with Claude.
+- **The Four Chaplains:** Idea by S. Katz and Dave Schwartz. Built by Dave Schwartz with Claude.
+- **The Chaplain Layer:** Idea by Dave Schwartz and S. Katz. Built by Dave Schwartz with Claude. Thanks to Ed McGrady for his advice.
+- **Need to Know:** Idea by Sandra Katz and Dave Schwartz. Built by Dave Schwartz with Claude.
+- **Naming the Weight:** Idea by S. Katz. Built by Dave Schwartz with Claude.
 - **One Way:** Idea by Dave Schwartz and S. Katz, from their Chaplain Game Jam slides (NAJC 2025 and APC 2026). Built by Dave Schwartz with Claude.
 
 ## How it works

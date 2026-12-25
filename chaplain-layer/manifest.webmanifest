@@ -1,0 +1,28 @@
+{
+  "name": "CHAP: The Chaplain Layer",
+  "short_name": "CHAP",
+  "description": "A chaplain's layer for a matrix game: hidden moral weight, scarce presence, and what happens when the names go home.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3F5F8",
+  "theme_color": "#5B4B8A",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -12,6 +12,18 @@
     ],
     "listeners-challenge": [
       "lc:"
+    ],
+    "four-chaplains": [
+      "fc:"
+    ],
+    "chaplain-layer": [
+      "chap:"
+    ],
+    "need-to-know": [
+      "ntk:"
+    ],
+    "naming-the-weight": [
+      "moral:"
     ]
   },
   "waivers": []

@@ -1,0 +1,28 @@
+{
+  "name": "FC: The Four Chaplains",
+  "short_name": "FC",
+  "description": "The night the Dorchester sank, four army chaplains gave away what they carried, then their own life jackets. Play them. You can't win.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3F5F8",
+  "theme_color": "#2F4A6B",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
