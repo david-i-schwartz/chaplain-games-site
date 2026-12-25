@@ -19,7 +19,7 @@ Site: https://david-i-schwartz.github.io/chaplain-games-site/
 ## Credits
 
 - **Sitting Still:** Idea by Sandra Katz and Dave Schwartz. Built by Dave Schwartz with Claude.
-- **Robin Franklin, Action Chaplain:** Idea by S. Katz, Dave Schwartz and Robin Franklin. Built by Dave Schwartz with Claude.
+- **Robin Franklin, Action Chaplain:** Idea by S. Katz, Dave Schwartz, and Robin Franklin. Built by Dave Schwartz with Claude.
 - **TLDR Chaplain (The Five Minute Chaplain):** Idea by Dave Schwartz. Built by Dave Schwartz with Claude.
 - **Listener's Challenge:** Idea by S. Katz. Built by Dave Schwartz with Claude.
 - **One Way:** Idea by Dave Schwartz and S. Katz, from their Chaplain Game Jam slides (NAJC 2025 and APC 2026). Built by Dave Schwartz with Claude.
