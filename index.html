@@ -5,9 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#5B4B8A">
 <title>Chaplain Games</title>
-<link rel="icon" href="icon-192.png" sizes="192x192">
-<link rel="icon" href="icon-512.png" sizes="512x512">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="CHG">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon-192.png?i=342827af" sizes="192x192">
+<link rel="icon" href="icon-512.png?i=342827af" sizes="512x512">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?i=342827af">
 <style>
 /* Core stylesheet of apps made with Manifest (formerly HTML App Generator). It grew from the stylesheet FIG and BIG share.
    The app's accent colours come after it, then the app's own styles (APP CSS). */
@@ -201,6 +204,7 @@ details.group>.q.fq{top:4px;right:6px}
 .list{display:grid;gap:12px;max-width:760px;margin:0 auto;padding:0 16px}
 .app{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);text-decoration:none;min-height:44px}
 .app img{border-radius:14px}.app b{display:block;font-size:17px;margin-bottom:2px}
+.app .away{display:block;margin-top:4px;font-size:13px}
 .app:hover,.app:focus-visible{border-color:var(--accent)}
 .app:focus-visible,.jump a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .jump{display:flex;flex-wrap:wrap;gap:8px;max-width:760px;margin:6px auto 4px;padding:0 16px}
@@ -212,55 +216,78 @@ details.group>.q.fq{top:4px;right:6px}
 .sec>h2{margin-bottom:6px}
 .ic{display:inline-flex;vertical-align:-5px;width:22px;height:22px;margin:0 2px}.ic svg{width:100%;height:100%}
 .howto{max-width:760px;margin:10px auto 4px;padding:0 16px}
-.howto>summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px 0 12px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:650;cursor:pointer;list-style:none}
-.howto>summary::-webkit-details-marker,.dev>summary::-webkit-details-marker{display:none}
-.howto>summary::after{content:"";width:8px;height:8px;margin-left:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
-.howto[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
-.howto-body{margin-top:10px}.howto-body>p:first-child{margin-top:0}.howto[open]{margin-bottom:14px}
+.dev>summary::-webkit-details-marker{display:none}
+.howto{scroll-margin-top:62px}.howto:focus{outline:none}
+#ribbon{--rb:#fff;--rbi:#1D2230;--rbl:#D5DAE3;--rbc:#E3E8EF;--rba:#3D4FB5;--rbm:#5B6375;position:sticky;top:0;left:0;right:0;z-index:50;flex:none;margin:0;padding:env(safe-area-inset-top,0px) 0 0;background:var(--rb);color:var(--rbi);border:0;border-bottom:1px solid var(--rbl);border-radius:0;box-shadow:none;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;letter-spacing:normal;box-sizing:border-box;max-width:none;user-select:none;-webkit-user-select:none}
+#ribbon *{box-sizing:border-box}#ribbon [hidden]{display:none!important}
+#ribbon.in-app{position:relative}#ribbon.in-game{position:fixed}
+#ribbon .rb-row{display:flex;align-items:center;gap:4px;max-width:760px;margin:0 auto;padding:4px 8px}
+#ribbon.in-app .rb-row{max-width:1180px}
+#ribbon .rb-row>a,#ribbon .rb-row>button,#ribbon-share .rb-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;min-width:44px;height:44px;min-height:44px;margin:0;padding:0 12px;border:0;border-radius:10px;background:none;box-shadow:none;color:var(--rbi);font:650 16px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;white-space:nowrap;cursor:pointer;flex:none}
+#ribbon .rb-mid{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;color:var(--rbm);font-size:15px}#ribbon .rb-mid b{color:var(--rbi)}
+#ribbon svg{width:20px;height:20px;flex:none;display:block}
+#ribbon .rb-row>button[aria-expanded="true"]{background:var(--rbi);color:var(--rb)}
+#ribbon .rb-row>a:hover,#ribbon .rb-row>button[aria-expanded="false"]:hover,#ribbon-share .rb-b:hover{background:var(--rbc)}
+#ribbon a:focus-visible,#ribbon button:focus-visible,#ribbon input:focus-visible{outline:3px solid var(--rba);outline-offset:-2px}
+#ribbon-share{position:absolute;right:8px;top:calc(100% + 6px);width:min(360px,calc(100vw - 16px));padding:14px;background:var(--rb);color:var(--rbi);border:1px solid var(--rbl);border-radius:14px;box-shadow:0 10px 32px rgba(0,0,0,.28);font-size:15px}
+#ribbon-share p{margin:0 0 10px;font-size:15px;line-height:1.4;color:var(--rbi)}#ribbon-share .rb-h{font-weight:700;font-size:17px;margin-bottom:4px}#ribbon-share .rb-s{color:var(--rbm);font-size:14px;margin:10px 0 0;min-height:1.4em}
+#ribbon-share input{display:block;width:100%;height:44px;margin:0 0 10px;padding:0 10px;border:1px solid var(--rbl);border-radius:10px;background:var(--rbc);color:var(--rbi);font:16px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#ribbon-share .rb-acts{display:flex;flex-wrap:wrap;gap:8px}#ribbon-share .rb-b{border:1px solid var(--rbl)}
+#ribbon .rb-sp{flex:1}
+#ribbon .rb-logo{width:auto;height:20px;overflow:visible}#ribbon .rb-home{display:inline-flex;align-items:center;flex:none;height:44px;padding:0 10px 0 4px}#ribbon .rb-home .rb-logo{height:30px}#ribbon .rb-logo path{fill:var(--c);stroke:var(--c);stroke-width:.8}
+@media (max-width:480px){#ribbon .rb-home{padding:0 4px 0 6px}#ribbon .rb-home .rb-logo{height:24px}#ribbon .rb-row{gap:0;padding:4px}#ribbon .rb-row>a,#ribbon .rb-row>button{padding:0 9px;font-size:15px;gap:5px}#ribbon .rb-row.full .rb-w{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+#ribbon .fit1>button:not(.rb-share):not(.rb-new){padding:0 5px}#ribbon .fit1 .rb-home{padding:0 2px 0 4px}#ribbon .fit1 .rb-home .rb-logo{height:20px}
+#ribbon .fit2>button:not(.rb-share):not(.rb-new){padding:0 4px;font-size:13.5px}#ribbon .fit2>.rb-back{padding:0 2px 0 4px}
+#ribbon .fit3>.rb-home{display:none}#ribbon .fit3>button:not(.rb-share):not(.rb-new){padding:0 3px;font-size:12px}#ribbon .fit3 .rb-back .rb-logo{height:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #ribbon{--rb:#1C2029;--rbi:#E7EAF0;--rbl:#2E3442;--rbc:#262B36;--rba:#8FA0FF;--rbm:#9AA3B5}:root:not([data-theme="light"]) #ribbon .rb-logo path{fill:var(--d);stroke:var(--d)}}
+:root[data-theme="dark"] #ribbon{--rb:#1C2029;--rbi:#E7EAF0;--rbl:#2E3442;--rbc:#262B36;--rba:#8FA0FF;--rbm:#9AA3B5}:root[data-theme="dark"] #ribbon .rb-logo path{fill:var(--d);stroke:var(--d)}
+@media print{#ribbon{display:none}}
+.howto-body{margin-top:10px}.howto-body>h2:first-child{margin-top:0}
 .dev{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--bg)}
 .dev>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;font-weight:650;cursor:pointer;list-style:none}
 .dev>summary::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);margin-right:4px;flex:none}
 .dev[open]>summary::before{transform:rotate(45deg)}
 .dev .this{font-weight:400;font-size:13px;color:var(--muted);margin-left:auto}
 .dev ol{margin:0;padding:0 14px 4px 36px}.dev li{margin:6px 0}.dev>.sub{padding:0 14px 12px}
-.dev li ul{margin:4px 0 0;padding-left:18px}.dev .show{display:inline-flex;align-items:center;min-height:44px;font-weight:650;color:var(--ink)}.dev>.sub:has(.show){padding-bottom:0}
-.howto summary:focus-visible,.more a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.dis{max-width:760px;margin:22px auto 0;padding:0 16px}.dis>details{margin:0 0 12px}
-.dis summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none}.dis summary::-webkit-details-marker{display:none}
-.dis summary h2{margin:0;flex:1}.dis summary::after{content:"";flex:none;width:9px;height:9px;margin-right:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
-.dis details[open]>summary::after{transform:rotate(-135deg)}.dis details>*{box-sizing:border-box}
+#credits .show{display:inline-flex;align-items:center;min-height:44px;font-weight:650;color:var(--ink)}.dev li ul{margin:4px 0 0;padding-left:18px}.dev .show{display:inline-flex;align-items:center;min-height:44px;font-weight:650;color:var(--ink)}.dev>.sub:has(.show){padding-bottom:0}
+.howto summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .dis h3{margin:16px 0 4px}.dis select{min-height:44px;max-width:100%;font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 .dis .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.dis .btn{display:inline-flex;align-items:center}
 .dis .pick input{font-size:16px}.dis .msg{min-height:1.5em;margin:4px 0}.inst{max-width:760px;margin:6px auto;padding:0 16px}
-.more{max-width:760px;margin:22px auto 0;padding:0 16px}.more a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)}
-header,.foot{max-width:760px}
+header{max-width:760px}body{padding-bottom:28px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;max-width:760px;margin:10px auto 0;padding:0 16px}
 .tile{display:flex;flex-direction:column;gap:4px;min-height:44px;padding:14px 14px 12px 16px;border:1px solid var(--line);border-left:6px solid var(--c,var(--accent));border-radius:16px;background:var(--panel);color:var(--ink);text-decoration:none}
 .tile b{font-size:18px}.tile .n{margin-top:auto;padding-top:6px;font-size:13px;color:var(--muted)}
-.tile:hover,.tile:focus-visible{border-color:var(--c,var(--accent))}.tile:focus-visible,.back a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tile:hover,.tile:focus-visible{border-color:var(--c,var(--accent))}.tile:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .find{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;max-width:760px;margin:14px auto 4px;padding:0 16px}
 .find label{font-weight:650}.find input{flex:1;min-width:0;min-height:44px;font:inherit;font-size:16px;padding:6px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 .find input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #found{margin-top:10px}.found-msg{max-width:760px;margin:8px auto 0;padding:0 16px}
-.back{max-width:760px;margin:4px auto 0;padding:0 16px}.back a{display:inline-flex;align-items:center;min-height:44px;font-weight:650;color:var(--ink)}
 .app[hidden]{display:none}
+#fresh-toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(62px + env(safe-area-inset-top,0px));z-index:60;background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:12px;font-size:15px;max-width:90vw}#fresh-toast:empty{display:none}
 </style>
 </head>
 <body>
-<header>
-  <h1>Chaplain Games</h1>
-  <p>Small, experimental games about chaplaincy: sitting with someone who is grieving, listening, keeping a confidence, carrying moral weight. Each one runs in a phone or computer browser. Everything here is an experimental draft, not training, clinical guidance or a substitute for supervision, and it doesn&#39;t speak for any chaplaincy body, school or service.</p>
-</header>
-<main>
-  <details class="howto" id="instructions">
-    <summary><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r="1.1" fill="currentColor"/></svg></span>Instructions</summary>
+<nav id="ribbon" class="sitebar" aria-label="CHG">
+  <div class="rb-row full"><a class="rb-back" href="https://david-i-schwartz.github.io/web-mobile-apps/">‹ DIS</a><span class="rb-home" role="img" aria-label="CHG logo"><svg class="rb-logo" viewBox="-.5 -.5 171 71" fill-rule="evenodd" aria-hidden="true"><path style="--c:#A2452B;--d:#c88f7f" d="M10 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M20 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M30 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M0 15a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M40 15a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M0 25a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M0 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M0 45a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M0 55a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0"/><path style="--c:#3F6B3A;--d:#8ca789" d="M40 55a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M10 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M20 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M30 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 15a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 15a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 25a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M70 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M80 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 45a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 55a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0"/><path style="--c:#1F5F8B;--d:#799fb9" d="M100 25a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M90 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 45a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 55a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M60 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M100 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M130 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M140 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M150 5a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M120 15a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M160 15a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M120 25a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M120 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M140 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M120 45a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M120 55a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0"/><path style="--c:#5B4B8A;--d:#9c94b9" d="M150 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M160 35a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M160 45a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M160 55a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M130 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M140 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M150 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0M160 65a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0"/></svg></span><button type="button" class="rb-new" aria-label="Get the newest version of CHG" hidden>↻</button><span class="rb-sp"></span><button type="button" aria-expanded="false" aria-controls="instructions">Instructions</button><button type="button" aria-expanded="false" aria-controls="saves">Saves</button><button type="button" aria-expanded="false" aria-controls="credits">Credits</button><button type="button" class="rb-share" data-share aria-expanded="false" aria-label="Share CHG" data-url="https://david-i-schwartz.github.io/chaplain-games-site/" data-title="Chaplain Games" data-text="Small, experimental games about chaplaincy: sitting with someone who is grieving, listening, keeping a confidence, carrying moral weight. Each one runs in a phone or computer browser. Everything here is an experimental draft, not training, clinical guidance or a substitute for supervision, and it doesn&#39;t speak for any chaplaincy body, school or service."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.4 10.7l6.8-3.9M8.4 13.3l6.8 3.9"/></svg><span class="rb-w">Share</span></button></div>
+  <div id="ribbon-share" role="group" aria-label="Share CHG" hidden>
+    <p class="rb-h">Share CHG</p>
+    <p>This sends a link to this page and everything on it.</p>
+    <input type="text" readonly value="https://david-i-schwartz.github.io/chaplain-games-site/" aria-label="Link to CHG">
+    <div class="rb-acts"><button type="button" class="rb-b" data-by="copy">Copy Link</button><a class="rb-b" data-by="email" href="#">Email</a><a class="rb-b" data-by="text" href="#">Text Message</a><button type="button" class="rb-b" data-by="close">Close</button></div>
+    <p class="rb-s" role="status"></p>
+  </div>
+</nav>
+<noscript><style>.howto[hidden]{display:block!important}.sitebar button{display:none!important}</style></noscript>
+<section class="howto" id="instructions" aria-label="Instructions" tabindex="-1" hidden>
     <div class="howto-body group">
-      <p>Tap an app to open it. To keep them all on your phone or tablet, add this page to your Home Screen once: every app then opens from its icon.</p>
+      <h2>Instructions</h2>
+      <p>Tap an app to open it. To keep them all on your phone or tablet, add this page to your Home Screen once: it gets one icon, CHG, and every app opens from it.</p>
       <details class="dev" data-dev="ios">
         <summary>iPhone or iPad</summary>
         <ol>
           <li>Open this page in <b>Safari</b> or <b>Chrome</b>. If it opened inside Gmail, Facebook, Instagram or another app, tap that app’s menu (<span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor"/></svg></span> three dots or <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M15 9l-2 4-4 2 2-4z" fill="currentColor"/></svg></span> a compass) and choose <b>Open in Safari</b>. It may say Open in Browser.</li>
-          <li>Find <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 11H6v9h12v-9h-1"/></svg></span> <b>Share</b>, a square with an arrow pointing up.
+          <li>Find <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 11H6v9h12v-9h-1"/></svg></span> <b>Share</b>, a square with an arrow pointing up. It’s in the browser’s own bar. (Share at the top of this page only sends someone a link.)
             <ul>
               <li>In the bar at the bottom? Tap it.</li>
               <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor"/></svg></span> Three dots to the right of the address bar instead? Tap them, then tap <b>Share</b>.</li>
@@ -295,14 +322,46 @@ header,.foot{max-width:760px}
       </details>
       <p class="sub">Just want one app? Open it and do the same taps there: it gets its own icon, with its own saves. On a phone, each app also shows the steps the first time it opens. Everything runs on your device: pictures and work you make are never uploaded. When an app is updated, you get the new version the next time you open it online.</p>
     </div>
-  </details>
-  <nav class="jump" aria-label="Sections">
-    <a href="#games">Games <span class="n">9<span class="sr"> apps</span></span></a>
-  </nav>
-  <section class="sec" id="games" aria-labelledby="h-games">
-    <h2 id="h-games">Games</h2>
-    <p class="sub">Games about chaplaincy, made with Claude. A game made with Sandra Katz goes up here only once Sandra and Dave both say it can be public.</p>
-    <div class="list">
+  </section>
+<section class="howto dis" id="saves" aria-label="Your Saves and Settings" tabindex="-1" hidden>
+    <div class="howto-body group">
+      <h2>Your Saves and Settings</h2>
+      <p class="sub">These stay on this device. A Home Screen icon keeps its own saves and settings, apart from Safari’s, so do this in the place you play.</p>
+      <h3><label for="disStart">Start Straight In</label></h3>
+      <p class="sub">Open one app as soon as CHG starts from the Home Screen, for example on a child’s phone. Its ‹ CHG button still brings you here.</p>
+      <div class="row"><select id="disStart"><option value="">No, show the list of apps</option><option value="sitting-still">STILL: Sitting Still</option><option value="robin-franklin">ROBIN: Robin Franklin, Action Chaplain</option><option value="tldr-chaplain">TLDR: TLDR Chaplain</option><option value="listeners-challenge">LC: Listener&#39;s Challenge</option><option value="four-chaplains">FC: The Four Chaplains</option><option value="chaplain-layer">CHAP: The Chaplain Layer</option><option value="need-to-know">NTK: Need to Know</option><option value="naming-the-weight">MORAL: Naming the Weight</option><option value="one-way">ONE: One Way</option></select></div>
+      <p class="msg sub" id="disStartMsg" role="status"></p>
+      <h3>Back Up My Saves</h3>
+      <p class="sub">Puts every app’s saved work and settings on this device into one file. Restore it in CHG on the Home Screen, or on another phone, to carry on there. </p>
+      <div class="row"><button type="button" class="btn primary" id="disBackup">Back Up My Saves</button></div>
+      <p class="msg sub" id="disBackupMsg" role="status"></p>
+      <h3>Restore</h3>
+      <div class="row"><label class="btn pick">Choose a Saves File<input type="file" id="disFile" accept=".json,application/json"></label></div>
+      <div class="row" id="disConfirm" hidden><button type="button" class="btn primary" id="disRestore">Restore</button><button type="button" class="btn" id="disCancel">Cancel</button></div>
+      <p class="msg sub" id="disRestoreMsg" role="status"></p>
+    </div>
+  </section>
+<section class="howto" id="credits" aria-label="Credits" tabindex="-1" hidden>
+    <div class="howto-body group">
+      <h2>CHG Credits</h2>
+      <p>CHG is Chaplain Games, made by Dave Schwartz with Claude.</p>
+      <p>The games are made by Dave Schwartz and Sandra Katz with Claude. Each game lists its own credits inside.</p>
+      <p>Everything here is an experimental draft, not training, clinical guidance or a substitute for supervision, and it doesn&#39;t speak for any chaplaincy body, school or service.</p>
+      <p>Contact: <a class="show" href="https://www.rit.edu/directory/disvks-david-schwartz">Dave Schwartz at RIT</a></p>
+      <h3>About This Version</h3>
+      <p><b>CHG 0.1.0</b>, 25 Dec 2026. The games are now grouped under tiles, each with its own page. One bar at the top has the way back, Instructions, Saves, Credits, and Share, and the whole site can go on your Home Screen as one icon, with its own bead logo.</p>
+      <p class="sub">Each game is one HTML file that runs in your browser. Nothing you do in a game is uploaded. Build tools licensed under GPL-3.0.</p>
+    </div>
+  </section>
+<header>
+  <h1>Chaplain Games</h1>
+  <p>Small, experimental games about chaplaincy: sitting with someone who is grieving, listening, keeping a confidence, carrying moral weight. Each one runs in a phone or computer browser. Everything here is an experimental draft, not training, clinical guidance or a substitute for supervision, and it doesn&#39;t speak for any chaplaincy body, school or service.</p>
+</header>
+<main>
+  <p class="inst" id="installRow" hidden><button type="button" class="btn primary" id="installBtn">Install CHG</button></p>
+  <div class="find" role="search"><label for="find">Find an App</label><input type="search" id="find" placeholder="Name or code" autocomplete="off"></div>
+  <p class="sub found-msg" id="foundMsg" role="status" hidden></p>
+  <div class="list" id="found" hidden>
       <a class="app" href="sitting-still/" data-find="still sitting still sit with someone who is grieving. notice the urge to say something, and see what happens when you wait.">
         <img src="sitting-still/icon-192.png" alt="" width="64" height="64">
         <span><b>STILL: Sitting Still</b><span class="sub">Sit with someone who is grieving. Notice the urge to say something, and see what happens when you wait.</span></span>
@@ -339,22 +398,155 @@ header,.foot{max-width:760px}
         <img src="one-way/icon-192.png" alt="" width="64" height="64">
         <span><b>ONE: One Way</b><span class="sub">A tiny game: a stick figure, a path, a blank gravestone and one direction.</span></span>
       </a>
-    </div>
-  </section>
-
-  <p class="more"><a href="#instructions">How to put an app on your phone or tablet</a></p>
+  </div>
+  <nav class="tiles" id="tiles" aria-label="Categories">
+    <a class="tile" href="listening-presence/" style="--c:#1F5F8B">
+      <b>Listening &amp; Presence</b><span class="sub">Sitting with someone, and hearing what they say. Experimental drafts.</span>
+      <span class="n">3 apps</span>
+    </a>
+    <a class="tile" href="loss-grief/" style="--c:#5B4B8A">
+      <b>Loss &amp; Grief</b><span class="sub">Games about death, and about staying with someone who is grieving. Experimental drafts.</span>
+      <span class="n">3 apps</span>
+    </a>
+    <a class="tile" href="military-chaplains/" style="--c:#3F6B3A">
+      <b>Military Chaplains</b><span class="sub">Chaplains in uniform, past and imagined. Experimental drafts.</span>
+      <span class="n">2 apps</span>
+    </a>
+    <a class="tile" href="moral-weight/" style="--c:#A2452B">
+      <b>Moral Weight</b><span class="sub">Hard choices, kept confidences, and what people carry afterward. Experimental drafts.</span>
+      <span class="n">3 apps</span>
+    </a>
+  </nav>
 </main>
-<p class="foot">Each game is one HTML file that runs in your browser. Nothing you do in a game is uploaded. Build tools licensed under GPL-3.0.</p>
 <script>
 (function(){
-  /* open the steps for this device, and open Instructions when a link goes to it */
+  var ua=navigator.userAgent||'',iosD=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  var standalone=navigator.standalone===true;try{standalone=standalone||matchMedia('(display-mode: standalone)').matches}catch(x){}
+  var get=function(k){try{return localStorage.getItem(k)}catch(x){return null}},put=function(k,v){try{localStorage.setItem(k,v);return true}catch(x){return false}};
+  if(standalone)try{sessionStorage.setItem('chg:in','1')}catch(x){}
+  var folders=[].map.call(document.querySelectorAll('.app:not(.ext)'),function(a){return a.getAttribute('href').replace(/\/$/,'')});
+  /* Start Straight In: only when opened from the Home Screen, once per launch, and never when ?stay is in the address */
+  var start=get('chg:start');
+  if(standalone&&start&&folders.indexOf(start)>=0&&!/[?&]stay\b/.test(location.search)){
+    var once=null;try{once=sessionStorage.getItem('chg:started')}catch(x){}
+    if(!once){try{sessionStorage.setItem('chg:started','1')}catch(x){}location.replace(start+'/');return}
+  }
+  var $=function(id){return document.getElementById(id)};
+  var sel=$('disStart');if(sel){if(folders.indexOf(start)>=0)sel.value=start;
+    sel.addEventListener('change',function(){var ok=sel.value?put('chg:start',sel.value):(function(){try{localStorage.removeItem('chg:start');return true}catch(x){return false}})();
+      $('disStartMsg').textContent=!ok?'This browser isn’t keeping settings, so this won’t be remembered.':sel.value?'Saved. Next time CHG starts from the Home Screen, it opens '+sel.options[sel.selectedIndex].text+'.':'Saved. CHG will open on the list of apps.';
+      try{sessionStorage.setItem('chg:started','1')}catch(x){}})}
+  /* Back Up My Saves: every localStorage key on this site, in one file */
+  var stamp=function(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  var bk=$('disBackup');if(bk)bk.addEventListener('click',function(){
+    var m=$('disBackupMsg'),saves={},n=0;
+    try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);saves[k]=localStorage.getItem(k);n++}}catch(x){m.textContent='This browser isn’t letting CHG read saves, so there’s nothing to back up.';return}
+    var name='chg-saves-'+stamp()+'.json',blob=new Blob([JSON.stringify({kind:'dis-saves',version:1,made:new Date().toISOString(),saves:saves},null,1)],{type:'application/json'});
+    var done=function(){m.textContent='Saved '+n+' item'+(n===1?'':'s')+' as '+name+'.'+(iosD?' It’s in Files, in Downloads, unless you chose somewhere else.':'')};
+    var file=null;try{file=new File([blob],name,{type:'application/json'})}catch(x){}
+    if(iosD&&file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name}).then(function(){m.textContent='Saved '+n+' item'+(n===1?'':'s')+' in '+name+'. Choose Save to Files if you haven’t.'},function(e){if(e&&e.name==='AbortError')m.textContent='Not saved.';else download()});return}
+    download();
+    function download(){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);done()}
+  });
+  /* Restore: read the file here, check it, and ask before writing */
+  var pending=null,f=$('disFile');if(f)f.addEventListener('change',function(){
+    var m=$('disRestoreMsg'),file=f.files&&f.files[0];pending=null;$('disConfirm').hidden=true;if(!file)return;
+    file.text().then(function(t){
+      var o=null;try{o=JSON.parse(t)}catch(x){}
+      var s=o&&o.kind==='dis-saves'&&o.saves&&typeof o.saves==='object'&&!Array.isArray(o.saves)?o.saves:null,clean={},n=0;
+      if(s)for(var k in s)if(Object.prototype.hasOwnProperty.call(s,k)&&typeof s[k]==='string'&&k.length<=200){clean[k]=s[k];n++}
+      if(!n){m.textContent='That isn’t a CHG saves file, or it’s empty. Nothing was changed.';f.value='';return}
+      pending=clean;var when=new Date(o.made);
+      m.textContent='This file has '+n+' saved item'+(n===1?'':'s')+(isNaN(when)?'':', made '+when.toLocaleDateString())+'. Restoring replaces saves with the same names on this device.';
+      $('disConfirm').hidden=false;$('disRestore').focus();
+    },function(){m.textContent='Couldn’t read that file. Nothing was changed.'});
+  });
+  var rs=$('disRestore');if(rs)rs.addEventListener('click',function(){
+    if(!pending)return;var ok=0,bad=0;for(var k in pending){if(put(k,pending[k]))ok++;else bad++}
+    pending=null;$('disConfirm').hidden=true;f.value='';
+    $('disRestoreMsg').textContent='Restored '+ok+' item'+(ok===1?'':'s')+'.'+(bad?' '+bad+' didn’t fit: this browser is out of room.':'')+' Open an app to carry on.';
+  });
+  var cn=$('disCancel');if(cn)cn.addEventListener('click',function(){pending=null;$('disConfirm').hidden=true;f.value='';$('disRestoreMsg').textContent='Nothing was changed.'});
+  /* Android: Chrome's own install prompt, as a button */
+  var prompt=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();prompt=e;$('installRow').hidden=standalone});
+  var ib=$('installBtn');if(ib)ib.addEventListener('click',function(){if(!prompt)return;prompt.prompt();prompt.userChoice.then(function(){$('installRow').hidden=true;prompt=null},function(){})});
+  window.addEventListener('appinstalled',function(){$('installRow').hidden=true});
+
+  var fi=document.getElementById('find'),fd=document.getElementById('found'),ft=document.getElementById('tiles'),fm=document.getElementById('foundMsg');
+  if(fi&&fd&&ft){var items=[].slice.call(fd.querySelectorAll('.app'));
+    var run=function(){var q=fi.value.trim().toLowerCase(),n=0;
+      items.forEach(function(a){var hit=!!q&&q.split(/\s+/).every(function(w){return a.getAttribute('data-find').indexOf(w)>=0});a.hidden=!hit;if(hit)n++});
+      fd.hidden=!q;ft.hidden=!!q;fm.hidden=!q;fm.textContent=!q?'':n?n+' '+(n===1?'app matches':'apps match')+'.':'No app matches that. Try fewer letters, or clear the box to see the categories.'};
+    fi.addEventListener('input',run);run()}
+
+  /* open the steps for this device */
   var u=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);
   var d=document.querySelector('.dev[data-dev="'+(ios?'ios':/Android/.test(u)?'android':'computer')+'"]');
   if(d){d.open=true;d.querySelector('summary').insertAdjacentHTML('beforeend','<span class="this">This device</span>')}
-  var h=document.getElementById('instructions');
-  function show(){if(location.hash==='#instructions')h.open=true}
-  window.addEventListener('hashchange',show);show();
-  document.querySelectorAll('a[href="#instructions"]').forEach(function(a){a.addEventListener('click',function(){h.open=true})});
+  /* the bar: Instructions, Saves and Credits open under it, one at a time; #instructions, #saves and #credits in the address open them too */
+  var bs=[].slice.call(document.querySelectorAll('.sitebar button[aria-controls]'));
+  function show(id,go){bs.forEach(function(b){var k=b.getAttribute('aria-controls'),on=k===id,s=document.getElementById(k);b.setAttribute('aria-expanded',on);s.hidden=!on;
+    if(on&&go){s.focus({preventScroll:true});s.scrollIntoView()}})}
+  bs.forEach(function(b){b.addEventListener('click',function(){show(b.getAttribute('aria-expanded')==='true'?'':b.getAttribute('aria-controls'),true)})});
+  function hash(){var k=location.hash.slice(1);if(bs.some(function(b){return b.getAttribute('aria-controls')===k}))show(k,true)}
+  window.addEventListener('hashchange',hash);hash();
+  /* 1.20.1: fit the bar to the screen, whatever the phone's font and text size: tighter, then smaller, then without the logo */
+  var row=document.querySelector('#ribbon .rb-row');
+  function fit(){row.classList.remove('fit1','fit2','fit3');for(var i=1;i<4&&row.lastElementChild&&[].some.call(row.children,function(e){var r=e.getBoundingClientRect();return r.width&&(r.right>document.documentElement.clientWidth-3||r.left<0)});i++)row.classList.add('fit'+i)}
+
+  (function(){
+    var b=document.querySelector('#ribbon .rb-new'),on=navigator.standalone===true;try{on=on||matchMedia('(display-mode: standalone)').matches}catch(x){}
+    if(!b||!on)return;b.hidden=false;
+    function say(t){var e=document.getElementById('fresh-toast');if(!e){e=document.createElement('div');e.id='fresh-toast';e.setAttribute('role','status');document.body.appendChild(e)}
+      setTimeout(function(){e.textContent=t},50);clearTimeout(say.t);say.t=setTimeout(function(){e.remove()},5000)}
+    try{if(sessionStorage.getItem('chg:fresh')){sessionStorage.removeItem('chg:fresh');say("CHG is up to date: version 0.1.0.")}}catch(x){}
+    b.addEventListener('click',function(){
+      if(navigator.onLine===false){say('You’re offline. Connect to the internet, then try again.');return}
+      b.disabled=true;
+      fetch(location.pathname,{cache:'reload'}).then(function(r){if(!r.ok)throw 0;try{sessionStorage.setItem('chg:fresh','1')}catch(x){}location.reload()})
+        .catch(function(){b.disabled=false;say('That didn’t work. Check your connection, then try again.')});
+    });
+  })();
+  fit();window.addEventListener('resize',fit);window.addEventListener('load',fit);
+/* ---------- the ribbon: one bar at the top of every page of a site (1.18) ----------
+   The site build (web.js, ribbon()) writes the bar into the front page, the category pages and every app and game, whoever made
+   them; this script runs its Share button and fits the bar to a page it didn't make. It isn't part of an app's own file.
+   Share sends the page's public address, name and one-line description, all fixed when the site is built. It never reads the address
+   bar: a page's address can carry private things after ? or # (a family key, an invite). A page with no public address has no Share.
+   On a phone or tablet Share opens the device's own share sheet (Messages, Gmail and so on). On a computer, or where there is no
+   share sheet, a small panel offers Copy Link, Email and, on a phone, Text Message. */
+function siteRibbon(){
+  const d=document,bar=d.getElementById('ribbon');if(!bar)return;
+  /* an app's own page can have padding or a width limit: stretch the bar across the screen anyway */
+  if(bar.classList.contains('in-app')&&!bar.classList.contains('in-game')){
+    const fit=()=>{bar.style.margin=bar.style.width='';const w=d.documentElement.clientWidth,r=bar.getBoundingClientRect(),cs=getComputedStyle(d.body),top=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.marginTop)||0);
+      if(Math.abs(r.left)>0.5||Math.abs(r.width-w)>0.5){bar.style.width=w+'px';bar.style.marginLeft=-r.left+'px'}
+      if(top>0){bar.style.marginTop=-top+'px';bar.style.marginBottom=top+'px'}};
+    fit();window.addEventListener('resize',fit);window.addEventListener('load',fit);   /* the page below isn't drawn yet the first time */
+  }
+  const btn=bar.querySelector('[data-share]'),box=d.getElementById('ribbon-share');if(!btn||!box)return;
+  const url=btn.dataset.url,title=btn.dataset.title,text=btn.dataset.text,msg=box.querySelector('[role=status]'),q=encodeURIComponent;
+  const phone=(()=>{try{return matchMedia('(pointer:coarse)').matches}catch(x){return false}})();
+  const open=on=>{box.hidden=!on;btn.setAttribute('aria-expanded',on);if(on){msg.textContent='';box.querySelector('button,a').focus()}};
+  const body=(text?text+'\n\n':'')+url;
+  box.querySelector('[data-by=email]').href='mailto:?subject='+q(title)+'&body='+q(body);
+  const sms=box.querySelector('[data-by=text]');sms.href='sms:?&body='+q(title+'\n'+url);sms.hidden=!phone;
+  btn.addEventListener('click',async()=>{
+    if(!box.hidden){open(false);return}
+    if(phone&&navigator.share){try{await navigator.share({title,text:text||title,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+    open(true);
+  });
+  box.querySelector('[data-by=copy]').addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText(url);msg.textContent='Link copied. Paste it into an email or a text.'}
+    catch(x){const f=box.querySelector('input');f.focus();f.select();msg.textContent='Copy the link in the box above.'}
+  });
+  box.querySelector('[data-by=close]').addEventListener('click',()=>{open(false);btn.focus()});
+  /* keys typed here are for the panel, not for a game underneath */
+  bar.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden){open(false);btn.focus()}e.stopPropagation()});
+  d.addEventListener('pointerdown',e=>{if(!box.hidden&&!bar.contains(e.target))open(false)});
+}
+
+siteRibbon();
 })();
 </script>
 </body>

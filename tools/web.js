@@ -1,7 +1,7 @@
 /* Web folders: what an app needs to live at a web address and go on a phone's Home Screen.
    webFolder(html, info) -> {files: {name: text}, icons: [{name, size}]}   index.html, manifest.webmanifest, sw.js (+ icons to draw)
    iconPixels(size, code, accent) -> RGBA pixels of a bead-letter icon      (Node turns them into PNG with pngFrom; the page uses a canvas)
-   siteIconPixels(size, accent) -> RGBA pixels of the front page's icon: a 3 x 3 grid of beads (SITE_ICONS lists the files)
+   siteIconPixels(size, accent, logo) -> RGBA pixels of the front page's icon: a 3 x 3 grid of beads, or the site's bead logo (SITE_ICONS lists the files)
    siteIndex(site, apps) -> the front page listing the apps (grouped under headings when site.sections is set)
    groupApps(sections, apps) -> [{name, id, blurb, apps}] for those headings
    zip(files) -> a .zip (stored, not compressed) of [{name, data: Uint8Array}]
@@ -46,10 +46,34 @@ function iconPixels(size,code,accent){
 }
 /* the front page's own icon, so it doesn't borrow an app's: nine beads in a 3 x 3 grid (the usual "apps" sign) on the
    site's accent colour. It stays inside the middle 80% circle, so Android can crop it to any shape. */
-function siteIconPixels(size,accent){
+function siteIconPixels(size,accent,logo){
+  if(logo){   /* 1.21: a site with a bead logo has it as its icon, on white; logo = {short, colours} */
+    const px=iconBase(size,'#FFFFFF'),L=logoBeads(logo.short,logo.colours);if(!L)return px;
+    const cell=Math.min(size*0.74/L.cols,size*0.56/7),ox=(size-L.cols*cell)/2,oy=(size-7*cell)/2;
+    for(const b of L.beads)bead(px,size,rgbOf(b.colour),ox+(b.x+0.5)*cell,oy+(b.y+0.5)*cell,0.51*cell,0.13*cell);
+    return px}
   const px=iconBase(size,accent),ink=rgbOf(inkFor(accent)),step=0.2*size,R=0.075*size,H=0.024*size;
   for(let r=-1;r<=1;r++)for(let c=-1;c<=1;c++)bead(px,size,ink,size/2+c*step,size/2+r*step,R,H);
   return px;
+}
+/* ---------- 1.19: a site's logo: its short name in fuse beads, one hole through each, with the letters of the icons. Its colours are the
+   category tiles' own, sorted by hue and swept across the letters, so a new category adds its colour by itself. Each colour also
+   has a lighter one for dark mode. "logo": true in site.json's "app" turns it on. ---------- */
+const hueOf=h=>{const[r,g,b]=rgbOf(h).map(v=>v/255),m=Math.max(r,g,b),d=m-Math.min(r,g,b);return d?((m===r?(g-b)/d+6:m===g?(b-r)/d+2:(r-g)/d+4)*60)%360:0};
+const litFor=h=>{let c=rgbOf(h);for(let i=0;i<20&&contrast('#'+c.map(v=>v.toString(16).padStart(2,'0')).join(''),'#1C2029')<5.5;i++)c=c.map(v=>Math.round(v+(255-v)*0.12));return'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')};
+function logoBeads(name,colours){
+  const chars=String(name).toUpperCase().split('').filter(c=>FONT[c]).slice(0,6),cols=chars.length*6-1;if(!chars.length)return null;
+  const paint=[...new Set((colours||[]).filter(c=>/^#[0-9a-f]{6}$/i.test(c)).map(c=>c.toUpperCase()))].sort((a,b)=>hueOf(a)-hueOf(b)||(a<b?-1:1));if(!paint.length)paint.push('#3D4FB5');
+  const beads=[],span=cols+6;   /* the sweep leans: a column to the right or a row down is one step */
+  chars.forEach((ch,i)=>{const f=FONT[ch];for(let y=0;y<7;y++)for(let c=0;c<5;c++)if(f[y*5+c]==='1'){const x=i*6+c;
+    beads.push({x,y,colour:paint[Math.min(paint.length-1,Math.floor((x+y)*paint.length/span))]})}});
+  return{cols,paint,beads};
+}
+function logoSvg(name,colours){
+  const L=logoBeads(name,colours);if(!L)return'';
+  const{cols,paint,beads}=L,by=paint.map(()=>'');
+  for(const{x,y,colour}of beads)by[paint.indexOf(colour)]+=`M${x*10} ${y*10+5}a5 5 0 1 0 10 0a5 5 0 1 0-10 0m3.8 0a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1-2.4 0`;
+  return`<svg class="rb-logo" viewBox="-.5 -.5 ${cols*10+1} 71" fill-rule="evenodd" aria-hidden="true">${by.map((d,i)=>d&&`<path style="--c:${paint[i]};--d:${litFor(paint[i])}" d="${d}"/>`).join('')}</svg>`;
 }
 /* ---------- PNG and ZIP, small and dependency-free (PNG compression comes from Node's zlib, passed in) ---------- */
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -123,7 +147,53 @@ self.addEventListener('fetch',e=>{
 }
 
 /* ---------- one app's web folder ---------- */
-const HOME_JS_NAME='core/home.js';
+const HOME_JS_NAME='core/home.js',RIBBON_JS_NAME='core/ribbon.js';
+/* ---------- 1.18: the ribbon. One bar, the same on the front page, a category page, an app and a game: the way back at the left, the
+   page's own part in the middle (a site page's buttons, or an app's name), and Share at the right end.
+   o = {kind: 'site'|'app'|'game', label, full, logo, back:{url,short,name,logo}, middle: html, share:{short,url,title,text,note} or null}. 1.19: a site's bead
+   logo (logoSvg) sits at the left end of its front page's bar, and stands in for the short name in ‹ everywhere else. The colours
+   are its own, so an app's styles don't change it. Share is left out unless the site has a public address and "share": true in
+   site.json; an app's entry can say "share": false. ---------- */
+const RIBBON_CSS=`#ribbon{--rb:#fff;--rbi:#1D2230;--rbl:#D5DAE3;--rbc:#E3E8EF;--rba:#3D4FB5;--rbm:#5B6375;position:sticky;top:0;left:0;right:0;z-index:50;flex:none;margin:0;padding:env(safe-area-inset-top,0px) 0 0;background:var(--rb);color:var(--rbi);border:0;border-bottom:1px solid var(--rbl);border-radius:0;box-shadow:none;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;letter-spacing:normal;box-sizing:border-box;max-width:none;user-select:none;-webkit-user-select:none}
+#ribbon *{box-sizing:border-box}#ribbon [hidden]{display:none!important}
+#ribbon.in-app{position:relative}#ribbon.in-game{position:fixed}
+#ribbon .rb-row{display:flex;align-items:center;gap:4px;max-width:760px;margin:0 auto;padding:4px 8px}
+#ribbon.in-app .rb-row{max-width:1180px}
+#ribbon .rb-row>a,#ribbon .rb-row>button,#ribbon-share .rb-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;min-width:44px;height:44px;min-height:44px;margin:0;padding:0 12px;border:0;border-radius:10px;background:none;box-shadow:none;color:var(--rbi);font:650 16px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:normal;text-transform:none;text-decoration:none;white-space:nowrap;cursor:pointer;flex:none}
+#ribbon .rb-mid{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;color:var(--rbm);font-size:15px}#ribbon .rb-mid b{color:var(--rbi)}
+#ribbon svg{width:20px;height:20px;flex:none;display:block}
+#ribbon .rb-row>button[aria-expanded="true"]{background:var(--rbi);color:var(--rb)}
+#ribbon .rb-row>a:hover,#ribbon .rb-row>button[aria-expanded="false"]:hover,#ribbon-share .rb-b:hover{background:var(--rbc)}
+#ribbon a:focus-visible,#ribbon button:focus-visible,#ribbon input:focus-visible{outline:3px solid var(--rba);outline-offset:-2px}
+#ribbon-share{position:absolute;right:8px;top:calc(100% + 6px);width:min(360px,calc(100vw - 16px));padding:14px;background:var(--rb);color:var(--rbi);border:1px solid var(--rbl);border-radius:14px;box-shadow:0 10px 32px rgba(0,0,0,.28);font-size:15px}
+#ribbon-share p{margin:0 0 10px;font-size:15px;line-height:1.4;color:var(--rbi)}#ribbon-share .rb-h{font-weight:700;font-size:17px;margin-bottom:4px}#ribbon-share .rb-s{color:var(--rbm);font-size:14px;margin:10px 0 0;min-height:1.4em}
+#ribbon-share input{display:block;width:100%;height:44px;margin:0 0 10px;padding:0 10px;border:1px solid var(--rbl);border-radius:10px;background:var(--rbc);color:var(--rbi);font:16px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#ribbon-share .rb-acts{display:flex;flex-wrap:wrap;gap:8px}#ribbon-share .rb-b{border:1px solid var(--rbl)}
+#ribbon .rb-sp{flex:1}
+#ribbon .rb-logo{width:auto;height:20px;overflow:visible}#ribbon .rb-home{display:inline-flex;align-items:center;flex:none;height:44px;padding:0 10px 0 4px}#ribbon .rb-home .rb-logo{height:30px}#ribbon .rb-logo path{fill:var(--c);stroke:var(--c);stroke-width:.8}
+@media (max-width:480px){#ribbon .rb-home{padding:0 4px 0 6px}#ribbon .rb-home .rb-logo{height:24px}#ribbon .rb-row{gap:0;padding:4px}#ribbon .rb-row>a,#ribbon .rb-row>button{padding:0 9px;font-size:15px;gap:5px}#ribbon .rb-row.full .rb-w{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+#ribbon .fit1>button:not(.rb-share):not(.rb-new){padding:0 5px}#ribbon .fit1 .rb-home{padding:0 2px 0 4px}#ribbon .fit1 .rb-home .rb-logo{height:20px}
+#ribbon .fit2>button:not(.rb-share):not(.rb-new){padding:0 4px;font-size:13.5px}#ribbon .fit2>.rb-back{padding:0 2px 0 4px}
+#ribbon .fit3>.rb-home{display:none}#ribbon .fit3>button:not(.rb-share):not(.rb-new){padding:0 3px;font-size:12px}#ribbon .fit3 .rb-back .rb-logo{height:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #ribbon{--rb:#1C2029;--rbi:#E7EAF0;--rbl:#2E3442;--rbc:#262B36;--rba:#8FA0FF;--rbm:#9AA3B5}:root:not([data-theme="light"]) #ribbon .rb-logo path{fill:var(--d);stroke:var(--d)}}
+:root[data-theme="dark"] #ribbon{--rb:#1C2029;--rbi:#E7EAF0;--rbl:#2E3442;--rbc:#262B36;--rba:#8FA0FF;--rbm:#9AA3B5}:root[data-theme="dark"] #ribbon .rb-logo path{fill:var(--d);stroke:var(--d)}
+@media print{#ribbon{display:none}}`;
+/* three joined dots, not the square with an arrow: that one is the iPhone's own Share, which the Home Screen steps point to */
+const SHARE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.4 10.7l6.8-3.9M8.4 13.3l6.8 3.9"/></svg>';
+function ribbon(o){
+  const s=o.share,what=s?esc(s.short):'';
+  return`<nav id="ribbon" class="sitebar${o.kind==='site'?'':' in-app'+(o.kind==='game'?' in-game':'')}" aria-label="${esc(o.label)}">
+  <div class="rb-row${o.full?' full':''}">${o.back?`<a class="rb-back" href="${esc(o.back.url)}"${o.back.name||o.back.logo?` aria-label="Back to ${esc(o.back.logo?o.back.short+(o.back.name?', '+o.back.name:''):o.back.name)}"`:''}>‹ ${o.back.logo||esc(o.back.short)}</a>`:''}${o.logo?`<span class="rb-home" role="img" aria-label="${esc(o.label)} logo">${o.logo}</span>`:''}${o.middle||'<span class="rb-sp"></span>'}${s?`<button type="button" class="rb-share" data-share aria-expanded="false" aria-label="Share ${what}" data-url="${esc(s.url)}" data-title="${esc(s.title)}" data-text="${esc(s.text||'')}">${SHARE_SVG}<span class="rb-w">Share</span></button>`:''}</div>${s?`
+  <div id="ribbon-share" role="group" aria-label="Share ${what}" hidden>
+    <p class="rb-h">Share ${what}</p>
+    <p>${s.note||`This sends a link that opens ${what}. Nothing you’ve made or saved goes with it.`}</p>
+    <input type="text" readonly value="${esc(s.url)}" aria-label="Link to ${what}">
+    <div class="rb-acts"><button type="button" class="rb-b" data-by="copy">Copy Link</button><a class="rb-b" data-by="email" href="#">Email</a><a class="rb-b" data-by="text" href="#">Text Message</a><button type="button" class="rb-b" data-by="close">Close</button></div>
+    <p class="rb-s" role="status"></p>
+  </div>`:''}
+</nav>`;
+}
+const ribbonJs=files=>files[RIBBON_JS_NAME].replace(/<\/script/gi,'<\\/script').replace(/<!--/g,'<\\!--')+'\nsiteRibbon();';
 function webFolder(html,given,files){
   const info=infoOf(html,given),ink=inkFor(info.accent);
   const head=`<link rel="manifest" href="manifest.webmanifest">
@@ -142,8 +212,18 @@ homeHint({code:${JSON.stringify(info.code)},name:${JSON.stringify(info.name)},ur
   /* a site with a launcher (DIS) tells each app where it is, so the Home Screen helper can offer it and lead back to it */
   const hub=given&&given.hub?`<script>window.HOME_HUB=${JSON.stringify(given.hub).replace(/</g,'\\u003c')};</script>\n`:'';
   const sw=`<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});</script>\n`;
+  /* 1.15.1: an app with no tab icon of its own (FIG, BIG and other apps the generator didn't make) gets its Home Screen icon as the tab icon,
+     so browsers don't ask the site for a missing /favicon.ico */
+  const tab=/<link\b[^>]*\brel\s*=\s*["']?(?:shortcut\s+)?icon\b/i.test(html)?'':'<link rel="icon" href="icon-192.png" sizes="192x192">\n';
   let page=html;
-  page=page.includes('</head>')?page.replace('</head>',head+hub+'</head>'):head+hub+page;
+  /* 1.18: the ribbon, first thing in the body. The app's own file isn't changed */
+  if(given&&given.ribbon){const r=given.ribbon,game=info.generated&&info.spec.kind==='game';
+    const nav=ribbon({kind:game?'game':'app',label:info.code,back:r.back,middle:`<span class="rb-mid"><b>${esc(info.code)}</b><span class="rb-n"> ${esc(info.name)}</span></span>`,
+      share:r.share&&info.url?{short:info.code,url:info.url,title:`${info.code}: ${info.name}`,text:info.tagline||''}:null});
+    const put='<style id="ribbon-css">'+RIBBON_CSS+'</style>\n<noscript><style>#ribbon.in-game,#ribbon .rb-share{display:none!important}</style></noscript>\n'+nav+'\n<script>(function(){'+ribbonJs(files)+'})();</script>\n';
+    const m=/<body\b[^>]*>/i.exec(page);if(!m)throw new Error(info.code+' has no <body> tag to put the ribbon in');
+    page=page.slice(0,m.index+m[0].length)+'\n'+put+page.slice(m.index+m[0].length)}
+  page=page.includes('</head>')?page.replace('</head>',head+tab+hub+'</head>'):head+tab+hub+page;
   const at=page.lastIndexOf('</body>');page=at<0?page+helper+sw:page.slice(0,at)+helper+sw+page.slice(at);
   const manifest={name:`${info.code}: ${info.name}`,short_name:info.code,description:info.tagline||undefined,start_url:'./',scope:'./',display:'standalone',
     background_color:'#F3F5F8',theme_color:info.accent,icons:[{src:'icon-192.png',sizes:'192x192',type:'image/png'},{src:'icon-512.png',sizes:'512x512',type:'image/png'},
@@ -151,14 +231,30 @@ homeHint({code:${JSON.stringify(info.code)},name:${JSON.stringify(info.name)},ur
   const share=shareOf(given,info.code);
   if(share)manifest.share_target={action:'./share-target',method:'POST',enctype:'multipart/form-data',params:{files:[{name:'files',accept:share.accept}]}};
   const cache=info.code.toLowerCase()+'-'+hash(page);
-  const swText=`/* ${info.code}'s offline helper: keeps a copy so the Home Screen app opens without a connection, and fetches new versions when online. */
-const CACHE='${cache}',FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
+  /* 1.13.1: on a very weak signal the app's own page (its start page and the files in FILES) waits at most 3 seconds for the
+     network, then opens from the saved copy while the download finishes in the background for next time. With no saved copy yet
+     it keeps waiting for the network. Everything else (other same-site requests, other sites, POSTs, WebSockets, WebRTC) is
+     handled exactly as before or not touched at all: a service worker never sees WebSocket or WebRTC traffic. */
+  const swText=`/* ${info.code}'s offline helper: keeps a copy so the Home Screen app opens without a connection, and fetches new versions when online.
+   On a very weak signal the app's own page waits at most 3 seconds for the network, then opens from the saved copy (Manifest ${G.GEN_VERSION}).
+   Only the app's own files get the time limit; other requests go to the network as before, and requests to other sites are never touched. */
+const CACHE='${cache}',FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'],WAIT=3000;
+const OWN=new Set(FILES.map(f=>new URL(f,self.registration.scope).pathname));
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k.startsWith('${info.code.toLowerCase()}-')).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
-  e.respondWith(fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy))}return r})
-    .catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match('./index.html'))));
+  let keep=Promise.resolve();
+  const net=fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();keep=caches.open(CACHE).then(c=>c.put(e.request,copy)).catch(()=>{})}return r});
+  const saved=()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match('./index.html'));
+  if(e.request.mode!=='navigate'&&!OWN.has(new URL(e.request.url).pathname)){e.respondWith(net.catch(saved));return}
+  /* the app's own page: whichever comes first, the network or (after WAIT ms, if there is one) the saved copy; the download goes on to refresh the copy */
+  e.waitUntil(net.then(()=>keep,()=>{}));
+  e.respondWith(new Promise(done=>{
+    let sent=false;const send=r=>{if(!sent){sent=true;clearTimeout(t);done(r||Response.error())}};
+    const t=setTimeout(()=>{saved().then(r=>{if(r)send(r)},()=>{})},WAIT);
+    net.then(send,()=>saved().then(send,()=>send()));
+  }));
 });
 `;
   return{info,ink,files:{'index.html':page,'manifest.webmanifest':JSON.stringify(manifest,null,2),'sw.js':share?swText+shareSw(share):swText},
@@ -201,10 +297,10 @@ function groupCats(categories,apps){
    under dis: keys, and a saves file is made and read in the browser. */
 function device(app,apps){
   const play=apps.some(a=>[].concat(a.section||[],a.category||[]).some(x=>/game/i.test(String(x))));   /* a site with games talks about playing */
-  const opts=apps.map(a=>`<option value="${esc(a.folder)}">${esc(a.code)}: ${esc(a.name)}</option>`).join('');
-  return`  <section class="dis" aria-label="On this device">
-    <details class="group" id="dis-device" data-ui="device">
-      <summary><h2>Your Saves and Settings</h2></summary>
+  const opts=apps.filter(a=>!a.link).map(a=>`<option value="${esc(a.folder)}">${esc(a.code)}: ${esc(a.name)}</option>`).join('');
+  return`<section class="howto dis" id="saves" aria-label="Your Saves and Settings" tabindex="-1" hidden>
+    <div class="howto-body group">
+      <h2>Your Saves and Settings</h2>
       <p class="sub">These stay on this device. A Home Screen icon keeps its own saves and settings, apart from Safari’s, so do this in the place you ${play?'play':'use them'}.</p>
       <h3><label for="disStart">Start Straight In</label></h3>
       <p class="sub">Open one app as soon as ${esc(app.short)} starts from the Home Screen${play?', for example on a child’s phone':''}. Its ‹ ${esc(app.short)} button still brings you here.</p>
@@ -218,20 +314,31 @@ function device(app,apps){
       <div class="row"><label class="btn pick">Choose a Saves File<input type="file" id="disFile" accept=".json,application/json"></label></div>
       <div class="row" id="disConfirm" hidden><button type="button" class="btn primary" id="disRestore">Restore</button><button type="button" class="btn" id="disCancel">Cancel</button></div>
       <p class="msg sub" id="disRestoreMsg" role="status"></p>
-    </details>
-    <details class="group" id="dis-about" data-ui="about">
-      <summary><h2>About This Version</h2></summary>
-      <p><b>${esc(app.short)} ${esc(app.version||'')}</b>${app.date?', '+esc(app.date):''}. ${esc(app.changes||'')}</p>
-      <p class="sub">${esc(app.short)} is ${esc(app.name)}, made by Dave Schwartz with Claude.</p>
-    </details>
+    </div>
   </section>`;
 }
+/* 1.20: ↻ in the bar of the site's own pages, only when opened from the Home Screen (a browser has its own). It fetches this page past
+   the browser's copy, reloads, and says which version is open. The apps' ↻ is in core/home.js. */
+const FRESH_JS=String.raw`
+  (function(){
+    var b=document.querySelector('#ribbon .rb-new'),on=navigator.standalone===true;try{on=on||matchMedia('(display-mode: standalone)').matches}catch(x){}
+    if(!b||!on)return;b.hidden=false;
+    function say(t){var e=document.getElementById('fresh-toast');if(!e){e=document.createElement('div');e.id='fresh-toast';e.setAttribute('role','status');document.body.appendChild(e)}
+      setTimeout(function(){e.textContent=t},50);clearTimeout(say.t);say.t=setTimeout(function(){e.remove()},5000)}
+    try{if(sessionStorage.getItem('dis:fresh')){sessionStorage.removeItem('dis:fresh');say(__SAY__)}}catch(x){}
+    b.addEventListener('click',function(){
+      if(navigator.onLine===false){say('You’re offline. Connect to the internet, then try again.');return}
+      b.disabled=true;
+      fetch(location.pathname,{cache:'reload'}).then(function(r){if(!r.ok)throw 0;try{sessionStorage.setItem('dis:fresh','1')}catch(x){}location.reload()})
+        .catch(function(){b.disabled=false;say('That didn’t work. Check your connection, then try again.')});
+    });
+  })();`;
 const LAUNCHER_JS=String.raw`
   var ua=navigator.userAgent||'',iosD=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
   var standalone=navigator.standalone===true;try{standalone=standalone||matchMedia('(display-mode: standalone)').matches}catch(x){}
   var get=function(k){try{return localStorage.getItem(k)}catch(x){return null}},put=function(k,v){try{localStorage.setItem(k,v);return true}catch(x){return false}};
   if(standalone)try{sessionStorage.setItem('dis:in','1')}catch(x){}
-  var folders=[].map.call(document.querySelectorAll('.app'),function(a){return a.getAttribute('href').replace(/\/$/,'')});
+  var folders=[].map.call(document.querySelectorAll('.app:not(.ext)'),function(a){return a.getAttribute('href').replace(/\/$/,'')});
   /* Start Straight In: only when opened from the Home Screen, once per launch, and never when ?stay is in the address */
   var start=get('dis:start');
   if(standalone&&start&&folders.indexOf(start)>=0&&!/[?&]stay\b/.test(location.search)){
@@ -278,16 +385,17 @@ const LAUNCHER_JS=String.raw`
   var prompt=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();prompt=e;$('installRow').hidden=standalone});
   var ib=$('installBtn');if(ib)ib.addEventListener('click',function(){if(!prompt)return;prompt.prompt();prompt.userChoice.then(function(){$('installRow').hidden=true;prompt=null},function(){})});
   window.addEventListener('appinstalled',function(){$('installRow').hidden=true});
-  /* the folding sections stay as you left them */
-  var ui={};try{ui=JSON.parse(get('dis:ui')||'{}')||{}}catch(x){ui={}}if(typeof ui!=='object'||Array.isArray(ui))ui={};
-  [].forEach.call(document.querySelectorAll('.dis details[data-ui]'),function(el){var k=el.getAttribute('data-ui');if(typeof ui[k]==='boolean')el.open=ui[k];
-    el.addEventListener('toggle',function(){ui[k]=el.open;put('dis:ui',JSON.stringify(ui))})});
 `;
+/* 1.21: Chrome updates an installed icon only when its address changes, so a logo's icon carries a mark made from what it shows */
+function iconMark(site){
+  const L=site.app&&site.app.logo?logoBeads(site.app.short,(site.categories||[]).map(c=>c.accent)):null;
+  return L?'?i='+crc32(new TextEncoder().encode(JSON.stringify(L.beads))).toString(16):'';
+}
 /* DIS's manifest: one icon for the whole site, opening the front page, with every app folder inside its scope */
 function siteManifest(site){
-  const app=site.app;
+  const app=site.app,v=iconMark(site);
   return{name:app.name,short_name:app.short,start_url:'./',scope:'./',display:'standalone',background_color:'#EEF1F5',theme_color:site.accent||'#3D4FB5',
-    icons:[{src:'icon-192.png',sizes:'192x192',type:'image/png'},{src:'icon-512.png',sizes:'512x512',type:'image/png'},{src:'apple-touch-icon.png',sizes:'180x180',type:'image/png'}]};
+    icons:[{src:'icon-192.png'+v,sizes:'192x192',type:'image/png'},{src:'icon-512.png'+v,sizes:'512x512',type:'image/png'},{src:'apple-touch-icon.png'+v,sizes:'180x180',type:'image/png'}]};
 }
 /* the Show Me How page, at install/: it links DIS's manifest and icon so that adding it adds DIS */
 /* 1.9.1: a site's launcher is named by its "app" entry (DIS on Web & Mobile Apps). Its keys start with its short name in lower case,
@@ -300,9 +408,12 @@ function launcherJs(app){
 function installPage(html,site){
   const app=site.app,mark='SITE HEAD:';
   if(!html.includes(mark))throw new Error('html/install.html has lost its SITE HEAD comment');
-  const head=`\n<link rel="manifest" href="../manifest.webmanifest">\n<meta name="apple-mobile-web-app-title" content="${esc(app.short)}">\n<meta name="mobile-web-app-capable" content="yes">\n<link rel="icon" href="../icon-192.png" sizes="192x192">\n<link rel="apple-touch-icon" href="../apple-touch-icon.png">`;
+  const head=`\n<link rel="manifest" href="../manifest.webmanifest">\n<meta name="apple-mobile-web-app-title" content="${esc(app.short)}">\n<meta name="mobile-web-app-capable" content="yes">\n<link rel="icon" href="../icon-192.png${iconMark(site)}" sizes="192x192">\n<link rel="apple-touch-icon" href="../apple-touch-icon.png${iconMark(site)}">`;
   const end=html.indexOf('-->',html.indexOf(mark))+3;
   let out=(html.slice(0,end)+head+html.slice(end)).replace("var SITE={home:'../',backup:false};","var SITE={home:'../',backup:true};");
+  /* 1.21: a site with a bead logo shows it as the icon in the drawings, as on the phone itself */
+  const L=app.logo?logoBeads(app.short,(site.categories||[]).map(c=>c.accent)):null;
+  if(L)out=out.replace("var LOGO=null;",()=>'var LOGO='+JSON.stringify({w:L.cols,b:L.beads.map(b=>[b.x,b.y,b.colour])})+';');
   /* the page is written for DIS; another launcher gets its own name, blurb and key */
   if(app.short!=='DIS'){
     const short=esc(app.short),name=esc(app.name),js=v=>String(v).replace(/[\\<>]/g,'').replace(/'/g,"\\'");
@@ -327,9 +438,9 @@ const FIND_JS=String.raw`
 function siteIndex(site,apps,files,hub){
   /* 1.12: with hub (one of groupCats' groups) this is that category's hub page, one folder down: links start with ../ */
   const css=files['core/core.css'],app=site.app&&site.app.name&&site.app.short?site.app:null,up=hub?'../':'';
-  const cardsOf=list=>list.map(a=>`      <a class="app" href="${up}${esc(a.folder)}/" data-find="${esc((a.code+' '+a.name+' '+(a.tagline||'')).toLowerCase())}">
-        <img src="${up}${esc(a.folder)}/icon-192.png" alt="" width="64" height="64">
-        <span><b>${esc(a.code)}: ${esc(a.name)}</b><span class="sub">${esc(a.tagline||'')}</span></span>
+  const cardsOf=list=>list.map(a=>`      <a class="app${a.link?' ext':''}" href="${a.link?esc(a.link):up+esc(a.folder)+'/'}" data-find="${esc((a.code+' '+a.name+' '+(a.tagline||'')).toLowerCase())}">
+        <img src="${a.link?a.icon:up+esc(a.folder)+'/icon-192.png'}" alt="" width="64" height="64">
+        <span><b>${esc(a.code)}: ${esc(a.name)}</b><span class="sub">${esc(a.tagline||'')}</span>${a.link?'<span class="sub away">Opens another site ↗</span>':''}</span>
       </a>`).join('\n');
   const cats=hub?[]:groupCats(site.categories,apps),list=hub?hub.apps:apps;
   const groups=hub?[]:groupApps(site.sections,list);
@@ -362,15 +473,15 @@ ${cardsOf(g.apps)}
   const I={share:ic('<path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 11H6v9h12v-9h-1"/>'),dots:ic('<circle cx="5.5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor"/>'),
     plus:ic('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>'),kebab:ic('<circle cx="12" cy="5.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="18.5" r="1.3" fill="currentColor"/>'),
     compass:ic('<circle cx="12" cy="12" r="8.5"/><path d="M15 9l-2 4-4 2 2-4z" fill="currentColor"/>'),tabs:ic('<rect x="8" y="4" width="12" height="12" rx="2.5"/><path d="M4.5 8.5v9A2.5 2.5 0 0 0 7 20h9"/>'),info:ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r="1.1" fill="currentColor"/>')};
-  const help=`  <details class="howto" id="instructions">
-    <summary>${I.info}Instructions</summary>
+  const help=`<section class="howto" id="instructions" aria-label="Instructions" tabindex="-1" hidden>
     <div class="howto-body group">
+      <h2>Instructions</h2>
       <p>Tap an app to open it. To keep them all on your phone or tablet, add this page to your Home Screen once: ${app?`it gets one icon, ${esc(app.short)}, and every app opens from it.`:'every app then opens from its icon.'}</p>
       <details class="dev" data-dev="ios">
         <summary>iPhone or iPad</summary>
         <ol>
           <li>Open this page in <b>Safari</b> or <b>Chrome</b>. If it opened inside Gmail, Facebook, Instagram or another app, tap that app’s menu (${I.dots} three dots or ${I.compass} a compass) and choose <b>Open in Safari</b>. It may say Open in Browser.</li>
-          <li>Find ${I.share} <b>Share</b>, a square with an arrow pointing up.
+          <li>Find ${I.share} <b>Share</b>, a square with an arrow pointing up. It’s in the browser’s own bar. (Share at the top of this page only sends someone a link.)
             <ul>
               <li>In the bar at the bottom? Tap it.</li>
               <li>${I.dots} Three dots to the right of the address bar instead? Tap them, then tap <b>Share</b>.</li>
@@ -405,7 +516,28 @@ ${cardsOf(g.apps)}
       </details>
       <p class="sub">Just want one app? Open it and do the same taps there: it gets its own icon, with its own saves. On a phone, each app also shows the steps the first time it opens. Everything runs on your device: pictures and work you make are never uploaded. When an app is updated, you get the new version the next time you open it online.</p>
     </div>
-  </details>`;
+  </section>`;
+  /* 1.17: one bar on every page of the site: the way back, Instructions, Saves (a launcher's front page), and Credits, which
+     also holds About This Version and the site's "foot" line. It stays at the top while the page
+     scrolls, so nothing needs repeating at the bottom. site.json "credits" (a list of lines) adds to the lines made here. */
+  const back=hub?{short:app?app.short:site.title,url:'../'}:site.parent||null,what=app?app.short:site.title;
+  const logo=app&&app.logo?logoSvg(app.short,(site.categories||[]).map(c=>c.accent)):'';
+  const credits=`<section class="howto" id="credits" aria-label="Credits" tabindex="-1" hidden>
+    <div class="howto-body group">
+      <h2>${esc(what)} Credits</h2>
+${[`${what}${app?' is '+app.name+',':' is'} made by Dave Schwartz with Claude.`].concat(site.credits||[]).map(x=>`      <p>${esc(x)}</p>`).join('\n')}${site.contact?`
+      <p>Contact: <a class="show" href="${esc(site.contact.url)}">${esc(site.contact.name)}</a></p>`:''}${app&&app.version?`
+      <h3>About This Version</h3>
+      <p><b>${esc(app.short)} ${esc(app.version)}</b>${app.date?', '+esc(app.date):''}. ${esc(app.changes||'')}</p>`:''}${site.foot?`
+      <p class="sub">${esc(site.foot)}</p>`:''}
+    </div>
+  </section>`;
+  /* 1.18: the site's own pages use the same ribbon as the apps, with Share for this page */
+  const pageUrl=site.share&&/^https:/.test(site.base||'')?site.base+(hub?hub.folder+'/':''):'',pageName=hub?hub.name:app?app.name:site.title;
+  const bar=`${ribbon({kind:'site',label:what,full:true,logo:hub?'':logo,back:back&&{short:back.short,url:back.url,logo:hub?logo:''},
+    middle:`${app?`<button type="button" class="rb-new" aria-label="Get the newest version of ${esc(what)}" hidden>↻</button>`:''}<span class="rb-sp"></span><button type="button" aria-expanded="false" aria-controls="instructions">Instructions</button>${app&&!hub?'<button type="button" aria-expanded="false" aria-controls="saves">Saves</button>':''}<button type="button" aria-expanded="false" aria-controls="credits">Credits</button>`,
+    share:pageUrl?{short:hub?hub.name:what,url:pageUrl,title:hub?`${hub.name} on ${what}`:pageName,text:hub?hub.blurb:site.tagline,note:hub?'This sends a link to this page and the apps on it.':'This sends a link to this page and everything on it.'}:null})}
+<noscript><style>.howto[hidden]{display:block!important}.sitebar button{display:none!important}</style></noscript>`;
   return`<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -416,15 +548,16 @@ ${cardsOf(g.apps)}
 <link rel="manifest" href="${up}manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="${esc(app.short)}">
 <meta name="mobile-web-app-capable" content="yes">`:''}
-<link rel="icon" href="${up}icon-192.png" sizes="192x192">
-<link rel="icon" href="${up}icon-512.png" sizes="512x512">
-<link rel="apple-touch-icon" href="${up}apple-touch-icon.png">
+<link rel="icon" href="${up}icon-192.png${iconMark(site)}" sizes="192x192">
+<link rel="icon" href="${up}icon-512.png${iconMark(site)}" sizes="512x512">
+<link rel="apple-touch-icon" href="${up}apple-touch-icon.png${iconMark(site)}">
 <style>
 ${css.trim()}
 :root{--accent:${site.accent};--accent-ink:${inkFor(site.accent)}}
 .list{display:grid;gap:12px;max-width:760px;margin:0 auto;padding:0 16px}
 .app{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);text-decoration:none;min-height:44px}
 .app img{border-radius:14px}.app b{display:block;font-size:17px;margin-bottom:2px}
+.app .away{display:block;margin-top:4px;font-size:13px}
 .app:hover,.app:focus-visible{border-color:var(--accent)}
 .app:focus-visible,.jump a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .jump{display:flex;flex-wrap:wrap;gap:8px;max-width:760px;margin:6px auto 4px;padding:0 16px}
@@ -436,64 +569,65 @@ ${css.trim()}
 .sec>h2{margin-bottom:6px}
 .ic{display:inline-flex;vertical-align:-5px;width:22px;height:22px;margin:0 2px}.ic svg{width:100%;height:100%}
 .howto{max-width:760px;margin:10px auto 4px;padding:0 16px}
-.howto>summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px 0 12px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:650;cursor:pointer;list-style:none}
-.howto>summary::-webkit-details-marker,.dev>summary::-webkit-details-marker{display:none}
-.howto>summary::after{content:"";width:8px;height:8px;margin-left:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
-.howto[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
-.howto-body{margin-top:10px}.howto-body>p:first-child{margin-top:0}.howto[open]{margin-bottom:14px}
+.dev>summary::-webkit-details-marker{display:none}
+.howto{scroll-margin-top:62px}.howto:focus{outline:none}
+${RIBBON_CSS}
+.howto-body{margin-top:10px}.howto-body>h2:first-child{margin-top:0}
 .dev{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--bg)}
 .dev>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;font-weight:650;cursor:pointer;list-style:none}
 .dev>summary::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);margin-right:4px;flex:none}
 .dev[open]>summary::before{transform:rotate(45deg)}
 .dev .this{font-weight:400;font-size:13px;color:var(--muted);margin-left:auto}
 .dev ol{margin:0;padding:0 14px 4px 36px}.dev li{margin:6px 0}.dev>.sub{padding:0 14px 12px}
-.dev li ul{margin:4px 0 0;padding-left:18px}.dev .show{display:inline-flex;align-items:center;min-height:44px;font-weight:650;color:var(--ink)}.dev>.sub:has(.show){padding-bottom:0}
-.howto summary:focus-visible,.more a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.dis{max-width:760px;margin:22px auto 0;padding:0 16px}.dis>details{margin:0 0 12px}
-.dis summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none}.dis summary::-webkit-details-marker{display:none}
-.dis summary h2{margin:0;flex:1}.dis summary::after{content:"";flex:none;width:9px;height:9px;margin-right:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
-.dis details[open]>summary::after{transform:rotate(-135deg)}.dis details>*{box-sizing:border-box}
+#credits .show{display:inline-flex;align-items:center;min-height:44px;font-weight:650;color:var(--ink)}.dev li ul{margin:4px 0 0;padding-left:18px}.dev .show{display:inline-flex;align-items:center;min-height:44px;font-weight:650;color:var(--ink)}.dev>.sub:has(.show){padding-bottom:0}
+.howto summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .dis h3{margin:16px 0 4px}.dis select{min-height:44px;max-width:100%;font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 .dis .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.dis .btn{display:inline-flex;align-items:center}
 .dis .pick input{font-size:16px}.dis .msg{min-height:1.5em;margin:4px 0}.inst{max-width:760px;margin:6px auto;padding:0 16px}
-.more{max-width:760px;margin:22px auto 0;padding:0 16px}.more a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)}
-header,.foot{max-width:760px}
+header{max-width:760px}body{padding-bottom:28px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;max-width:760px;margin:10px auto 0;padding:0 16px}
 .tile{display:flex;flex-direction:column;gap:4px;min-height:44px;padding:14px 14px 12px 16px;border:1px solid var(--line);border-left:6px solid var(--c,var(--accent));border-radius:16px;background:var(--panel);color:var(--ink);text-decoration:none}
 .tile b{font-size:18px}.tile .n{margin-top:auto;padding-top:6px;font-size:13px;color:var(--muted)}
-.tile:hover,.tile:focus-visible{border-color:var(--c,var(--accent))}.tile:focus-visible,.back a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tile:hover,.tile:focus-visible{border-color:var(--c,var(--accent))}.tile:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .find{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;max-width:760px;margin:14px auto 4px;padding:0 16px}
 .find label{font-weight:650}.find input{flex:1;min-width:0;min-height:44px;font:inherit;font-size:16px;padding:6px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 .find input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #found{margin-top:10px}.found-msg{max-width:760px;margin:8px auto 0;padding:0 16px}
-.back{max-width:760px;margin:4px auto 0;padding:0 16px}.back a{display:inline-flex;align-items:center;min-height:44px;font-weight:650;color:var(--ink)}
 .app[hidden]{display:none}
+#fresh-toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(62px + env(safe-area-inset-top,0px));z-index:60;background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:12px;font-size:15px;max-width:90vw}#fresh-toast:empty{display:none}
 </style>
 </head>
 <body>
-${hub?`<nav class="back" aria-label="Back"><a href="../">‹ ${esc(app?app.short:site.title)}</a></nav>
-`:''}<header>
+${bar}
+${help}
+${app&&!hub?device(app,apps)+'\n':''}${credits}
+<header>
   <h1>${esc(hub?hub.name:app?app.name:site.title)}</h1>
   <p>${esc(hub?hub.blurb:site.tagline)}</p>
 </header>
-<main>
-${help}${app&&!hub?`
+<main>${app&&!hub?`
   <p class="inst" id="installRow" hidden><button type="button" class="btn primary" id="installBtn">Install ${esc(app.short)}</button></p>`:''}
 ${listing}
-${app&&!hub?device(app,apps):''}
-  <p class="more"><a href="#instructions">How to put an app on your phone or tablet</a></p>
 </main>
-<p class="foot">${esc(site.foot||'')}</p>
 <script>
 (function(){${app&&!hub?launcherJs(app):''}${cats.length?FIND_JS:''}
-  /* open the steps for this device, and open Instructions when a link goes to it */
+  /* open the steps for this device */
   var u=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);
   var d=document.querySelector('.dev[data-dev="'+(ios?'ios':/Android/.test(u)?'android':'computer')+'"]');
   if(d){d.open=true;d.querySelector('summary').insertAdjacentHTML('beforeend','<span class="this">This device</span>')}
-  var h=document.getElementById('instructions');
-  function show(){if(location.hash==='#instructions')h.open=true}
-  window.addEventListener('hashchange',show);show();
-  document.querySelectorAll('a[href="#instructions"]').forEach(function(a){a.addEventListener('click',function(){h.open=true})});
+  /* the bar: Instructions, Saves and Credits open under it, one at a time; #instructions, #saves and #credits in the address open them too */
+  var bs=[].slice.call(document.querySelectorAll('.sitebar button[aria-controls]'));
+  function show(id,go){bs.forEach(function(b){var k=b.getAttribute('aria-controls'),on=k===id,s=document.getElementById(k);b.setAttribute('aria-expanded',on);s.hidden=!on;
+    if(on&&go){s.focus({preventScroll:true});s.scrollIntoView()}})}
+  bs.forEach(function(b){b.addEventListener('click',function(){show(b.getAttribute('aria-expanded')==='true'?'':b.getAttribute('aria-controls'),true)})});
+  function hash(){var k=location.hash.slice(1);if(bs.some(function(b){return b.getAttribute('aria-controls')===k}))show(k,true)}
+  window.addEventListener('hashchange',hash);hash();
+  /* 1.20.1: fit the bar to the screen, whatever the phone's font and text size: tighter, then smaller, then without the logo */
+  var row=document.querySelector('#ribbon .rb-row');
+  function fit(){row.classList.remove('fit1','fit2','fit3');for(var i=1;i<4&&row.lastElementChild&&[].some.call(row.children,function(e){var r=e.getBoundingClientRect();return r.width&&(r.right>document.documentElement.clientWidth-3||r.left<0)});i++)row.classList.add('fit'+i)}
+${app?FRESH_JS.replace(/'dis:/g,"'"+hubKey(app)+':').replace('__SAY__',()=>JSON.stringify(`${app.short} is up to date${app.version?': version '+app.version:''}.`).replace(/</g,'\\u003c')):''}
+  fit();window.addEventListener('resize',fit);window.addEventListener('load',fit);
+${ribbonJs(files)}
 })();
 </script>
 </body>
@@ -502,7 +636,7 @@ ${app&&!hub?device(app,apps):''}
 }
 
 const SITE_ICONS=[{name:'icon-192.png',size:192},{name:'icon-512.png',size:512},{name:'apple-touch-icon.png',size:180}];
-const api={iconPixels,siteIconPixels,SITE_ICONS,siteManifest,installPage,hubKey,pngFrom,zip,crc32,webFolder,siteIndex,groupApps,groupCats,catsOf,infoOf,inkFor,HOME_JS_NAME};
+const api={iconPixels,siteIconPixels,logoSvg,SITE_ICONS,siteManifest,installPage,hubKey,pngFrom,zip,crc32,webFolder,siteIndex,groupApps,groupCats,catsOf,infoOf,inkFor,HOME_JS_NAME,RIBBON_JS_NAME};
 root.AppWeb=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

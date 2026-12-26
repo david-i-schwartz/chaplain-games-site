@@ -65,7 +65,13 @@ def BACK(folder):   # where an app's ‹ button goes: its first category's page 
 print('== links on the front page' + (' and the category pages' if HUBS else ''))
 for page in ['index.html', 'install/index.html'] + [h + '/index.html' for h in HUBS]:
     if os.path.isfile(os.path.join(SITE, page)): check_front_links(page)
-FOLDERS = [a.get('folder') or a.get('code', '').lower() for a in json.load(open(CFG))['apps']] if os.path.exists(CFG) else ['fig', 'big', 'tig', 'generator']
+AWAY = [a for a in json.load(open(CFG))['apps'] if a.get('link')] if os.path.exists(CFG) else []   # 1.16: apps listed here that live on another site
+FOLDERS = [a.get('folder') or a.get('code', '').lower() for a in json.load(open(CFG))['apps'] if not a.get('link')] if os.path.exists(CFG) else ['fig', 'big', 'tig', 'generator']
+# 1.15.1: every app page names a tab icon, so browsers don't ask the site for a missing /favicon.ico
+print('== a tab icon on every app page')
+for f in FOLDERS:
+    pg = os.path.join(SITE, f, 'index.html')
+    if os.path.isfile(pg): check(re.search(r'<link\b[^>]*\brel\s*=\s*["\']?(?:shortcut\s+)?icon\b', open(pg, encoding='utf-8').read(), re.I) is not None, f + ': the page names a tab icon')
 OTHERS = [f for f in FOLDERS if f != 'tig' and 'id="hh-helper"' in open(os.path.join(SITE, f, 'index.html'), encoding='utf-8').read()]
 UA = {
   'iphone': 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1',
@@ -87,14 +93,24 @@ def open_as(br, who, path, w=390, h=844, touch=True, init='', js=True):
     return ctx, pg, errs
 card = lambda pg: pg.locator('#hh')
 
+# the way back says ‹ DIS, or shows the bead logo with a spoken name
+says_back = lambda a: a.inner_text() == '‹ ' + S or a.inner_text().strip() == '‹' and a.locator('.rb-logo').count() == 1 and a.get_attribute('aria-label').startswith('Back to ' + S)
+
 with sync_playwright() as p:
     br = p.chromium.launch()
     print('== the front page')
     ctx, pg, errs = open_as(br, 'iphone', '')
-    hrefs = pg.eval_on_selector_all('.app', 'els => els.map(e => e.getAttribute("href").replace(/\\/$/, ""))')
+    hrefs = pg.eval_on_selector_all('.app:not(.ext)', 'els => els.map(e => e.getAttribute("href").replace(/\\/$/, ""))')
     TITLE = (json.load(open(CFG)).get('app') or {}).get('name') or 'Web & Mobile Apps' if os.path.exists(CFG) else 'Web & Mobile Apps'
     check(pg.title() == TITLE and sorted(set(hrefs)) == sorted(FOLDERS), f'front page lists the {len(FOLDERS)} apps')
+    ext = pg.eval_on_selector_all('.app.ext', 'els => els.map(e => [e.getAttribute("href"), e.textContent.includes("Opens another site"), e.querySelector("img").src.startsWith("data:image/png")])')
+    check(sorted(set(e[0] for e in ext)) == sorted(a['link'] for a in AWAY) and all(e[1] and e[2] for e in ext), f'it lists the {len(AWAY)} on another site, each saying so')
+    P = (json.load(open(CFG)).get('parent') or None) if os.path.exists(CFG) else None
+    check(pg.locator('.sitebar .rb-back').count() == (1 if P else 0) and (not P or pg.locator('.sitebar .rb-back').get_attribute('href') == P['url']), 'a way back to the site it belongs to' if P else 'no ‹ link on the front page')
     icons = pg.eval_on_selector_all('link[rel~="icon"], link[rel="apple-touch-icon"]', 'els => els.map(e => e.getAttribute("href"))')
+    marked = [u for u in icons + [i['src'] for i in json.load(open(os.path.join(SITE, 'manifest.webmanifest')))['icons']] if '?i=' in u]
+    check(len(marked) == (6 if (json.load(open(CFG)).get('app') or {}).get('logo') is True else 0) and len({u.split('?')[1] for u in marked}) <= 1, 'a logo icon\'s address changes with the logo, so an installed icon can update')   # 1.21
+    icons = [u.split('?')[0] for u in icons]
     check(sorted(icons) == ['apple-touch-icon.png', 'icon-192.png', 'icon-512.png'] and all(open(os.path.join(SITE, f), 'rb').read(4) == b'\x89PNG' for f in icons),
           'the front page has its own Home Screen icon, not an app\'s')
     SECTIONS = [(s if isinstance(s, str) else s.get('name', '')).strip() for s in json.load(open(CFG)).get('sections', [])] if os.path.exists(CFG) else []
@@ -108,7 +124,7 @@ with sync_playwright() as p:
         check(pg.locator('.sec').count() == 0 and not pg.locator('#found').is_visible() and pg.locator('#tiles').is_visible(), 'the front page shows tiles, not the long list')
         check(pg.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'nothing sticks out sideways at phone width')
         pg.screenshot(path=os.path.join(OUT, 'site-iphone-front.png'), full_page=True)
-        a0 = APPS[0]; code0 = (a0.get('code') or a0.get('folder')).lower()
+        LOCALS = [a for a in APPS if not a.get('link')]; a0 = LOCALS[0]; code0 = (a0.get('code') or a0.get('folder')).lower()
         pg.fill('#find', code0); pg.wait_for_timeout(200)
         vis = pg.eval_on_selector_all('#found .app', 'els => els.filter(e => !e.hidden).map(e => e.getAttribute("href"))')
         check(pg.locator('#found').is_visible() and not pg.locator('#tiles').is_visible() and (a0['folder'] + '/') in vis, f'Find an App: typing "{code0}" lists {a0["folder"]} and hides the tiles')
@@ -118,14 +134,14 @@ with sync_playwright() as p:
         check(pg.locator('#tiles').is_visible() and not pg.locator('#found').is_visible(), 'clearing the box brings the tiles back')
         for c in CATS:
             if c.get('link'): continue
-            mine = sorted(a['folder'] for a in APPS if c['name'] in catof(a))
+            mine = sorted(a.get('link') or a['folder'] for a in APPS if c['name'] in catof(a))
             f = os.path.join(SITE, c['folder'], 'index.html')
             if not mine: check(not os.path.exists(f), f'{c["folder"]}/: no page for an empty category'); continue
             pg.goto(BASE + c['folder'] + '/'); pg.wait_for_timeout(300)
-            got = sorted(h.strip('/').split('/')[-1] for h in pg.eval_on_selector_all('.app', 'els => els.map(e => e.getAttribute("href"))'))
-            check(got == mine and pg.locator('h1').inner_text().strip() == c['name'] and pg.locator('.back a').get_attribute('href') == '../'
+            got = sorted(h if h.startswith('https://') else h.strip('/').split('/')[-1] for h in pg.eval_on_selector_all('.app', 'els => els.map(e => e.getAttribute("href"))'))
+            check(got == mine and pg.locator('h1').inner_text().strip() == c['name'] and pg.locator('.sitebar .rb-back').get_attribute('href') == '../'
                   and pg.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'{c["folder"]}/: lists its {len(mine)} app{"s" if len(mine) != 1 else ""}, with a way back')
-            for a in APPS:
+            for a in LOCALS:
                 if catof(a) and catof(a)[0] == c['name']:
                     t = open(os.path.join(SITE, a['folder'], 'index.html'), encoding='utf-8').read()
                     if 'window.HOME_HUB=' in t: check('"back":"../' + c['folder'] + '/"' in t, f'{a["folder"]}: its ‹ button goes to {c["folder"]}/')
@@ -142,13 +158,28 @@ with sync_playwright() as p:
         pg.screenshot(path=os.path.join(OUT, 'site-iphone-front.png'), full_page=True)
         pg.goto(BASE); pg.wait_for_timeout(300)
     ins = pg.locator('#instructions')
-    check(ins.count() == 1 and not ins.evaluate('e => e.open'), 'an Instructions button, closed to start')
-    ins.locator('summary').first.click(); pg.wait_for_timeout(150); t = ins.inner_text()
-    check(ins.evaluate('e => e.open') and pg.evaluate('document.querySelector(\'.dev[data-dev="ios"]\').open') and all(w in t for w in ['Open in Safari', 'Share', 'Add to Home Screen', 'Tap Add']),
+    crd = pg.locator('#credits'); bi = pg.locator('.sitebar button[aria-controls="instructions"]'); bc = pg.locator('.sitebar button[aria-controls="credits"]')
+    check(bi.count() == 1 and bc.count() == 1 and not ins.is_visible() and not crd.is_visible(), 'the bar has Instructions and Credits, both closed to start')
+    bi.click(); pg.wait_for_timeout(150); t = ins.inner_text()
+    check(ins.is_visible() and bi.get_attribute('aria-expanded') == 'true' and pg.evaluate('document.querySelector(\'.dev[data-dev="ios"]\').open') and all(w in t for w in ['Open in Safari', 'Share', 'Add to Home Screen', 'Tap Add']),
           'Instructions opens with the iPhone and iPad steps showing (Open in Safari, Share, Add to Home Screen, Add)')
     pg.screenshot(path=os.path.join(OUT, 'site-iphone-instructions.png'))
-    ins.locator('summary').first.click(); pg.locator('.more a[href="#instructions"]').click(); pg.wait_for_timeout(150)
-    check(ins.evaluate('e => e.open'), 'the link at the bottom opens Instructions')
+    bs = pg.locator('.sitebar button[aria-controls="saves"]'); app = json.load(open(CFG)).get('app') or {} if os.path.exists(CFG) else {}
+    if app:
+        bs.click(); pg.wait_for_timeout(150)
+        check(pg.locator('#disBackup').is_visible() and pg.locator('#disStart').is_visible() and not ins.is_visible(), 'Saves opens Start Straight In and Back Up My Saves, and closes Instructions')
+    bc.click(); pg.wait_for_timeout(150)
+    check(crd.is_visible() and not ins.is_visible() and all(x in crd.inner_text() for x in ['Dave Schwartz'] + json.load(open(CFG)).get('credits', []) + ([app['version']] if app else [])), 'Credits opens with every line, and closes Instructions')
+    check(pg.evaluate("[...document.querySelectorAll('.sitebar .rb-row>*')].every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})"), 'every button in the bar fits the phone')
+    check(pg.locator('.sitebar').bounding_box()['height'] >= 44, 'the bar is tall enough to show its buttons')
+    con = json.load(open(CFG)).get('contact') if os.path.exists(CFG) else None
+    if con: check(crd.locator('a').get_attribute('href') == con['url'], 'Credits has the contact link')
+    bc.click(); pg.evaluate('scrollTo(0, document.body.scrollHeight)'); pg.wait_for_timeout(150)
+    check(not crd.is_visible() and abs(pg.locator('.sitebar').bounding_box()['y']) < 1, 'the bar stays at the top at the end of the page')
+    bi.click(); pg.wait_for_timeout(300)
+    check(ins.is_visible() and 0 <= ins.bounding_box()['y'] < 100, 'opening Instructions from the end of the page shows it under the bar')
+    pg.goto('about:blank'); pg.goto(BASE + '#credits'); pg.wait_for_timeout(300)
+    check(crd.is_visible(), 'an address ending in #credits opens Credits')
     pg.goto(BASE); pg.wait_for_timeout(300)
     first = hrefs[0]
     check(all(pg.evaluate(f"fetch('{f}/icon-192.png').then(r=>r.ok)") for f in FOLDERS), 'every app has its icon')
@@ -157,8 +188,8 @@ with sync_playwright() as p:
         check(m['display'] == 'standalone' and m['start_url'] == './' and len(m['icons']) == 3, f'{f}: manifest ' + m['name'])
     if CATS:   # a tile, then an app on its page
         pg.goto(BASE + HUBS[0] + '/'); pg.wait_for_timeout(300)
-        first = pg.locator('.app').first.get_attribute('href').strip('/').split('/')[-1]
-    pg.locator('.app').first.click(); pg.wait_for_timeout(600)
+        first = pg.locator('.app:not(.ext)').first.get_attribute('href').strip('/').split('/')[-1]
+    pg.locator('.app:not(.ext)').first.click(); pg.wait_for_timeout(600)
     check(pg.url.endswith('/' + first + '/'), 'tapping an app opens it')
     pg.screenshot(path=os.path.join(OUT, 'site-iphone-fig.png')); ctx.close()
 
@@ -235,12 +266,13 @@ with sync_playwright() as p:
         flag = "Object.defineProperty(navigator,'standalone',{get:()=>true});sessionStorage.setItem('dis:in','1');"
         # kit 1.10 (core 1.7): an app the generator made has the DIS slot: ‹ DIS starts its header, ↻ is in This Version, nothing floats
         ctx, pg, errs = open_as(br, 'iphone', 'tig/', init=flag)
-        back = pg.locator('header [data-hub="back-icon"] a')
-        check(pg.locator('#hh-bar').count() == 0 and back.is_visible() and back.inner_text() == '‹ ' + S and back.get_attribute('href') == BACK('tig') and card(pg).count() == 0,
-              f'tig: ‹ {S} starts the header, no floating bar, no card')
+        back = pg.locator('#ribbon .rb-back')
+        check(pg.locator('#hh-bar').count() == 0 and back.is_visible() and says_back(back) and back.get_attribute('href') == BACK('tig') and card(pg).count() == 0,
+              f'tig: ‹ {S} is in the ribbon, no floating bar, no card')
+        check(pg.locator('header [data-hub] a').count() == 0 and pg.locator('#ribbon .rb-row > button', has_text='↻').count() == 1, f'tig: one ‹ {S} and one ↻, both in the ribbon')
         bb = back.bounding_box(); h1 = pg.locator('header h1').bounding_box()
         check(bb['height'] >= 43.5 and bb['width'] >= 43.5 and bb['y'] + bb['height'] <= h1['y'] + 1, f'tig: ‹ {S} is at least 44 px and sits above the title')
-        pg.keyboard.press('Tab'); check(pg.evaluate("document.activeElement && document.activeElement.closest('[data-hub]') !== null"), f'tig: ‹ {S} comes first in tab order')
+        pg.keyboard.press('Tab'); check(pg.evaluate("document.activeElement && document.activeElement.closest('#ribbon') !== null"), f'tig: ‹ {S} comes first in tab order')
         pg.screenshot(path=os.path.join(OUT, 'phone-in-dis-tig.png'))
         pg.evaluate("for (const id of ['aboutAll','aboutBox']) document.getElementById(id).open = true")
         fr = pg.locator('#aboutBox [data-hub="fresh"] button')
@@ -250,13 +282,13 @@ with sync_playwright() as p:
         check(not errs, 'tig: no console errors: ' + '; '.join(errs[:3])); ctx.close()
         # a game on the game core (Miko 0.6): ‹ {S} and ↻ in the menu's top row, Back to {S} on the pause screen, nothing floating
         ctx, pg, errs = open_as(br, 'iphone', 'miko/', init=flag)
-        icons = pg.locator('#panel [data-hub="icons"] a')
-        check(pg.locator('#hh-bar').count() == 0 and icons.count() >= 1 and icons.first.inner_text() == '‹ ' + S and card(pg).count() == 0,
-              f'miko: ‹ {S} in the menu, no floating bar, no card')
+        icons = pg.locator('#ribbon .rb-back')
+        check(pg.locator('#hh-bar').count() == 0 and icons.count() >= 1 and says_back(icons.first) and card(pg).count() == 0,
+              f'miko: ‹ {S} in the ribbon over the menu, no floating bar, no card')
         ib = icons.first.bounding_box(); check(ib['height'] >= 43.5 and ib['width'] >= 43.5, f'miko: ‹ {S} is at least 44 px')
         check(not errs, 'miko: no console errors: ' + '; '.join(errs[:3])); ctx.close()
-        # apps the generator didn't make keep the floating bar until they move onto the core
-        for f in ['fig', 'seventh']:
+        # an app held back from the ribbon ("ribbon": false in site.json) keeps the floating bar
+        for f in [a['folder'] for a in json.load(open(CFG))['apps'] if a.get('ribbon') is False and a.get('folder') in ('fig', 'seventh')]:
             ctx, pg, errs = open_as(br, 'iphone', f + '/', init=flag)
             bar = pg.locator('#hh-bar'); back = bar.locator('a')
             check(bar.is_visible() and back.inner_text() == '‹ ' + S and back.get_attribute('href') == BACK(f) and card(pg).count() == 0, f'{f}: ‹ {S} at the top left, no card')
@@ -265,9 +297,56 @@ with sync_playwright() as p:
                 back.click(); pg.wait_for_timeout(500); check(pg.url == BASE + BACK(f)[3:], f'‹ {S} goes back to the list' + (' of its category' if BACK(f) != '../' else ''))
             check(not errs, f'{f}: no console errors: ' + '; '.join(errs[:3])); ctx.close()
         ctx, pg, errs = open_as(br, 'iphone', 'tig/', init="Object.defineProperty(navigator,'standalone',{get:()=>true});")
-        check(pg.locator('#hh-bar').count() == 0 and pg.locator('[data-hub] a').count() == 0 and pg.locator('[data-hub="back-icon"]').is_hidden(),
-              f'installed on its own (not from {S}): no ‹ {S} button anywhere, since it would leave the app'); ctx.close()
+        check(pg.locator('#hh-bar').count() == 0 and pg.locator('[data-hub] a').count() == 0 and pg.locator('#ribbon .rb-back').count() == 1 and pg.locator('#ribbon .rb-row > button', has_text='↻').count() == 0,
+              f'installed on its own (not from {S}): the ribbon has ‹ {S} and no ↻'); ctx.close()
 
+        # 1.20: the site's own pages have ↻ too, only when opened from the Home Screen
+        ver = json.load(open(CFG))['app'].get('version', '')
+        fits = "[...document.querySelectorAll('#ribbon .rb-row>*')].every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})"
+        for u in ['', HUBS[0] + '/']:
+            who = 'front page' if not u else u
+            ctx, pg, errs = open_as(br, 'iphone', u); check(not pg.locator('.rb-new').is_visible(), f'{who}: no ↻ in a browser'); ctx.close()
+            ctx, pg, errs = open_as(br, 'iphone', u, init=flag); b = pg.locator('.rb-new'); bb = b.bounding_box()
+            check(b.is_visible() and bb['width'] >= 43.5 and bb['height'] >= 43.5 and b.get_attribute('aria-label') == f'Get the newest version of {S}', f'{who}: ↻ from the Home Screen, 44 px, with a name')
+            ok = pg.evaluate(fits); pg.screenshot(path=os.path.join(OUT, 'site-fresh-' + (u.strip('/') or 'front') + '.png'))
+            pg.set_viewport_size({'width': 360, 'height': 740}); pg.wait_for_timeout(60); ok2 = pg.evaluate(fits)
+            pg.set_viewport_size({'width': 320, 'height': 640}); pg.wait_for_timeout(60); check(ok and ok2 and pg.evaluate(fits), f'{who}: the bar still fits, 390, 360 and 320 px')
+            pg.add_style_tag(content='#ribbon .rb-row>*{letter-spacing:.09em!important}'); wide = []
+            for w in (412, 390, 375, 360, 320):
+                pg.set_viewport_size({'width': w, 'height': 700}); pg.wait_for_timeout(60)
+                if not pg.evaluate(fits): wide.append(w)
+            check(not wide, f'{who}: it fits with a wider font too' + (f': not at {wide}' if wide else ''))
+            b.click(); pg.wait_for_selector('#fresh-toast:not(:empty)')
+            check(pg.locator('#fresh-toast').inner_text() == f'{S} is up to date' + (f': version {ver}.' if ver else '.'), f'{who}: ↻ reloads, then says {S} is up to date')
+            ctx.set_offline(True); pg.locator('.rb-new').click(); pg.wait_for_timeout(200)
+            check('offline' in pg.locator('#fresh-toast').inner_text(), f'{who}: ↻ offline says so and stays put')
+            check(not errs, f'{who}: no console errors: ' + '; '.join(errs[:3])); ctx.close()
+
+    # 1.18: the ribbon and Share, on every page of the site
+    print('== the ribbon and Share')
+    C = json.load(open(CFG)) if os.path.exists(CFG) else {}
+    ctx, pg, errs = open_as(br, 'android', '', init="window.__sent=[];navigator.share=async d=>{window.__sent.push(d)};")
+    PAGES = [''] + [h + '/' for h in HUBS] + [a['folder'] + '/' for a in C.get('apps', []) if a.get('folder') and a.get('ribbon') is not False]
+    LOGO = (C.get('app') or {}).get('logo') is True
+    wrong = []; plain = []
+    for u in PAGES:
+        pg.goto(BASE + u + '?shared=x#k=SECRET', wait_until='domcontentloaded')
+        # 1.19: the bead logo: at the left end of the front page's bar, and in the way back everywhere else
+        want = [0, 0] if not LOGO else [1, 0] if u == '' else [0, 1]
+        if [pg.locator('#ribbon .rb-row > .rb-home:first-child .rb-logo').count(), pg.locator('#ribbon .rb-back .rb-logo').count()] != want or not pg.evaluate("[...document.querySelectorAll('#ribbon .rb-row>*')].every(e=>{const r=e.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1})"): plain.append(u or 'front page')
+        btn = pg.locator('#ribbon [data-share]')
+        app = next((a for a in C.get('apps', []) if a.get('folder') and a['folder'] + '/' == u), {})
+        if C.get('share') is not True or app.get('share') is False:
+            if btn.count(): wrong.append(u + ' has Share')
+            continue
+        if btn.count() != 1: wrong.append(u + ' has no Share'); continue
+        sent = pg.evaluate("async()=>{document.querySelector('#ribbon [data-share]').click();await 0;return window.__sent}")
+        if len(sent) != 1 or sent[0]['url'] != C['base'] + u or 'SECRET' in json.dumps(sent) or not sent[0]['title']: wrong.append(u + ' ' + json.dumps(sent))
+    check(not wrong, f'{len(PAGES)} pages: Share sends the page\'s public address, never what comes after ? or #' + (': ' + '; '.join(wrong[:3]) if wrong else ''))
+    check(not plain, f'{len(PAGES)} pages: ' + ('the bead logo is in its place, and' if LOGO else 'no logo, and') + ' the bar fits the phone' + (': ' + '; '.join(plain[:5]) if plain else ''))
+    for a in C.get('apps', []):
+        if a.get('ribbon') is False: check('id="ribbon"' not in open(os.path.join(SITE, a['folder'], 'index.html'), encoding='utf-8').read(), a['folder'] + ': held back, no ribbon')
+    ctx.close()
     print('== Android Chrome')
     ctx, pg, errs = open_as(br, 'android', 'tig/')
     t = card(pg).inner_text(); check('Add to Home screen' in t and 'Install app' in t, 'Android steps without an install prompt')

@@ -1,7 +1,55 @@
 {
  "title": "Chaplain Games",
  "tagline": "Small, experimental games about chaplaincy: sitting with someone who is grieving, listening, keeping a confidence, carrying moral weight. Each one runs in a phone or computer browser. Everything here is an experimental draft, not training, clinical guidance or a substitute for supervision, and it doesn't speak for any chaplaincy body, school or service.",
+ "app": {
+  "name": "Chaplain Games",
+  "short": "CHG",
+  "blurb": "every game behind one icon",
+  "logo": true,
+  "version": "0.1.0",
+  "date": "25 Dec 2026",
+  "changes": "The games are now grouped under tiles, each with its own page. One bar at the top has the way back, Instructions, Saves, Credits, and Share, and the whole site can go on your Home Screen as one icon, with its own bead logo."
+ },
  "base": "https://david-i-schwartz.github.io/chaplain-games-site/",
+ "share": true,
+ "parent": {
+  "short": "DIS",
+  "url": "https://david-i-schwartz.github.io/web-mobile-apps/"
+ },
+ "contact": {
+  "name": "Dave Schwartz at RIT",
+  "url": "https://www.rit.edu/directory/disvks-david-schwartz"
+ },
+ "credits": [
+  "The games are made by Dave Schwartz and Sandra Katz with Claude. Each game lists its own credits inside.",
+  "Everything here is an experimental draft, not training, clinical guidance or a substitute for supervision, and it doesn't speak for any chaplaincy body, school or service."
+ ],
+ "categories": [
+  {
+   "name": "Listening & Presence",
+   "folder": "listening-presence",
+   "accent": "#1F5F8B",
+   "blurb": "Sitting with someone, and hearing what they say. Experimental drafts."
+  },
+  {
+   "name": "Loss & Grief",
+   "folder": "loss-grief",
+   "accent": "#5B4B8A",
+   "blurb": "Games about death, and about staying with someone who is grieving. Experimental drafts."
+  },
+  {
+   "name": "Military Chaplains",
+   "folder": "military-chaplains",
+   "accent": "#3F6B3A",
+   "blurb": "Chaplains in uniform, past and imagined. Experimental drafts."
+  },
+  {
+   "name": "Moral Weight",
+   "folder": "moral-weight",
+   "accent": "#A2452B",
+   "blurb": "Hard choices, kept confidences, and what people carry afterward. Experimental drafts."
+  }
+ ],
  "accent": "#5B4B8A",
  "foot": "Each game is one HTML file that runs in your browser. Nothing you do in a game is uploaded. Build tools licensed under GPL-3.0.",
  "sections": [
@@ -49,42 +97,56 @@
   {
    "file": "src/sitting-still.html",
    "folder": "sitting-still",
-   "section": "Games"
+   "section": "Games",
+   "category": [
+    "Listening & Presence",
+    "Loss & Grief"
+   ]
   },
   {
    "file": "src/robin-franklin.html",
    "folder": "robin-franklin",
-   "section": "Games"
+   "section": "Games",
+   "category": "Military Chaplains"
   },
   {
    "file": "src/tldr-chaplain.html",
    "folder": "tldr-chaplain",
-   "section": "Games"
+   "section": "Games",
+   "category": "Listening & Presence"
   },
   {
    "file": "src/listeners-challenge.html",
    "folder": "listeners-challenge",
-   "section": "Games"
+   "section": "Games",
+   "category": "Listening & Presence"
   },
   {
    "file": "src/four-chaplains.html",
    "folder": "four-chaplains",
-   "section": "Games"
+   "section": "Games",
+   "category": [
+    "Military Chaplains",
+    "Loss & Grief"
+   ]
   },
   {
    "file": "src/chaplain-layer.html",
    "folder": "chaplain-layer",
-   "section": "Games"
+   "section": "Games",
+   "category": "Moral Weight"
   },
   {
    "file": "src/need-to-know.html",
    "folder": "need-to-know",
-   "section": "Games"
+   "section": "Games",
+   "category": "Moral Weight"
   },
   {
    "file": "src/naming-the-weight.html",
    "folder": "naming-the-weight",
-   "section": "Games"
+   "section": "Games",
+   "category": "Moral Weight"
   },
   {
    "file": "src/one-way.html",
@@ -93,7 +155,9 @@
    "name": "One Way",
    "tagline": "A tiny game: a stick figure, a path, a blank gravestone and one direction.",
    "accent": "#4C6848",
-   "section": "Games"
+   "section": "Games",
+   "category": "Loss & Grief",
+   "ribbon": false
   }
  ]
 }

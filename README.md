@@ -8,17 +8,28 @@ Site: https://david-i-schwartz.github.io/chaplain-games-site/
 
 ## Games
 
-### Games
+### Listening & Presence
 
 - [`sitting-still/`](https://david-i-schwartz.github.io/chaplain-games-site/sitting-still/): STILL, Sitting Still
-- [`robin-franklin/`](https://david-i-schwartz.github.io/chaplain-games-site/robin-franklin/): ROBIN, Robin Franklin, Action Chaplain
 - [`tldr-chaplain/`](https://david-i-schwartz.github.io/chaplain-games-site/tldr-chaplain/): TLDR, TLDR Chaplain
 - [`listeners-challenge/`](https://david-i-schwartz.github.io/chaplain-games-site/listeners-challenge/): LC, Listener's Challenge
+
+### Loss & Grief
+
+- [`sitting-still/`](https://david-i-schwartz.github.io/chaplain-games-site/sitting-still/): STILL, Sitting Still
 - [`four-chaplains/`](https://david-i-schwartz.github.io/chaplain-games-site/four-chaplains/): FC, The Four Chaplains
+- [`one-way/`](https://david-i-schwartz.github.io/chaplain-games-site/one-way/): ONE, One Way
+
+### Military Chaplains
+
+- [`robin-franklin/`](https://david-i-schwartz.github.io/chaplain-games-site/robin-franklin/): ROBIN, Robin Franklin, Action Chaplain
+- [`four-chaplains/`](https://david-i-schwartz.github.io/chaplain-games-site/four-chaplains/): FC, The Four Chaplains
+
+### Moral Weight
+
 - [`chaplain-layer/`](https://david-i-schwartz.github.io/chaplain-games-site/chaplain-layer/): CHAP, The Chaplain Layer
 - [`need-to-know/`](https://david-i-schwartz.github.io/chaplain-games-site/need-to-know/): NTK, Need to Know
 - [`naming-the-weight/`](https://david-i-schwartz.github.io/chaplain-games-site/naming-the-weight/): MORAL, Naming the Weight
-- [`one-way/`](https://david-i-schwartz.github.io/chaplain-games-site/one-way/): ONE, One Way
 
 ## Credits
 
