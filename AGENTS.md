@@ -15,7 +15,7 @@ The drafts live in a private repository, `david-i-schwartz/chaplain-games`. A ga
 
 - `src/` holds the published copy of each game: one HTML file per game.
 - `site.json` lists the games: which file, which folder, and the name and colour for games that don't carry a spec.
-- `tools/` is the build tool, from Manifest's kit (1.21.1). It needs Node 18 or later and nothing to install. Keep it in step with the copy in web-mobile-apps, except `tools/tests/house-rules.json`, which is this site's own.
+- `tools/` is the build tool, from Manifest's kit (1.22). It needs Node 18 or later and nothing to install. Keep it in step with the copy in web-mobile-apps, except `tools/tests/house-rules.json`, which is this site's own.
 - The game folders, the category pages (`listening-presence/`, `loss-grief/`, `military-chaplains/`, `moral-weight/`), `install/`, `index.html` (the front page) and `README.md` are **built**. Never edit them by hand: every build rewrites them.
 - `HOUSE-RULES.md` lists the rules every game follows. It's a copy of the file in web-mobile-apps; change it there and copy it here, never only here. Read rules about "this site" and "this repository" as meaning this one.
 

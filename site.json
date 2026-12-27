@@ -6,9 +6,9 @@
   "short": "CHG",
   "blurb": "every game behind one icon",
   "logo": true,
-  "version": "0.1.1",
-  "date": "25 Dec 2026",
-  "changes": "‹ DIS at the top now shows DIS's own bead logo. New in 0.1.0: the games are now grouped under tiles, each with its own page. One bar at the top has the way back, Instructions, Saves, Credits, and Share, and the whole site can go on your Home Screen as one icon, with its own bead logo."
+  "version": "0.2.0",
+  "date": "27 Dec 2026",
+  "changes": "Instructions, Saves, Credits, and Share in the bar each have an icon now. New in 0.1.1: ‹ DIS at the top now shows DIS's own bead logo."
  },
  "base": "https://david-i-schwartz.github.io/chaplain-games-site/",
  "share": true,
