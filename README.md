@@ -46,7 +46,7 @@ Site: https://david-i-schwartz.github.io/chaplain-games-site/
 ## How it works
 
 - `src/` holds the published copy of each game, one HTML file each. `site.json` lists them.
-- `node tools/cli.js site site.json .` builds a folder for each game and the front page. To add, update or remove a game, follow `AGENTS.md`.
+- `node offline/build.js` builds a folder for each game, the front page, and `sw.js`, which saves every game for offline play. To add, update or remove a game, follow `AGENTS.md`.
 - Drafts are kept elsewhere, privately. A game is copied here only once it's approved to be public.
 
 ## License

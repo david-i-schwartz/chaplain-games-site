@@ -6,9 +6,9 @@
   "short": "CHG",
   "blurb": "every game behind one icon",
   "logo": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "date": "27 Dec 2026",
-  "changes": "Instructions, Saves, Credits, and Share in the bar each have an icon now. New in 0.1.1: ‹ DIS at the top now shows DIS's own bead logo."
+  "changes": "Works offline: opening CHG once online saves every game on the device, and a line on the front page says when they are all saved. New in 0.2.0: Instructions, Saves, Credits, and Share in the bar each have an icon."
  },
  "base": "https://david-i-schwartz.github.io/chaplain-games-site/",
  "share": true,
@@ -86,7 +86,7 @@
   "## How it works",
   "",
   "- `src/` holds the published copy of each game, one HTML file each. `site.json` lists them.",
-  "- `node tools/cli.js site site.json .` builds a folder for each game and the front page. To add, update or remove a game, follow `AGENTS.md`.",
+  "- `node offline/build.js` builds a folder for each game, the front page, and `sw.js`, which saves every game for offline play. To add, update or remove a game, follow `AGENTS.md`.",
   "- Drafts are kept elsewhere, privately. A game is copied here only once it's approved to be public.",
   "",
   "## License",

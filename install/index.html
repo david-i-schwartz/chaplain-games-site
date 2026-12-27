@@ -576,5 +576,6 @@ if(!ui||typeof ui!=='object'||Array.isArray(ui))ui={};
 });
 })();
 </script>
+<script id="offline-js">if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(function(){});</script>
 </body>
 </html>

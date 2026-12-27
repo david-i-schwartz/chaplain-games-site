@@ -16,7 +16,8 @@ The drafts live in a private repository, `david-i-schwartz/chaplain-games`. A ga
 - `src/` holds the published copy of each game: one HTML file per game.
 - `site.json` lists the games: which file, which folder, and the name and colour for games that don't carry a spec.
 - `tools/` is the build tool, from Manifest's kit (1.22). It needs Node 18 or later and nothing to install. Keep it in step with the copy in web-mobile-apps, except `tools/tests/house-rules.json`, which is this site's own.
-- The game folders, the category pages (`listening-presence/`, `loss-grief/`, `military-chaplains/`, `moral-weight/`), `install/`, `index.html` (the front page) and `README.md` are **built**. Never edit them by hand: every build rewrites them.
+- `offline/` makes the site work without a connection. `offline/build.js` runs the build in `tools/`, adds a line about offline play to the front page, and writes `sw.js`, which saves every page and game on the player's device. It is this site's own, not part of Manifest's kit.
+- The game folders, the category pages (`listening-presence/`, `loss-grief/`, `military-chaplains/`, `moral-weight/`), `install/`, `index.html` (the front page), `sw.js` and `README.md` are **built**. Never edit them by hand: every build rewrites them.
 - `HOUSE-RULES.md` lists the rules every game follows. It's a copy of the file in web-mobile-apps; change it there and copy it here, never only here. Read rules about "this site" and "this repository" as meaning this one.
 
 ## Add or update a game
@@ -27,8 +28,8 @@ The drafts live in a private repository, `david-i-schwartz/chaplain-games`. A ga
    - The build puts one bar at the top of every page, with the way back and Share. Never put it in the game's own file. `"ribbon": false` is only for a game that fills the screen and hasn't left 53 px at the top for the bar (One Way, for now); take it out once it has.
    - A new category needs a `name`, `folder`, `accent`, and `blurb`, in A to Z order. The bead logo (CHG) and the Home Screen icon take their colours from the categories. `"parent"`'s `"logo"` is a copy of the category accents on Web & Mobile Apps, for the DIS logo in ‹: update it when that site adds or recolours a category.
 4. Add its credit line to the Credits list in `site.json`'s `"readme"`.
-5. Build from the top folder: `node tools/cli.js site site.json .`
-6. Check it as web-mobile-apps' `AGENTS.md` step 6 says (`python3 tools/tests/phones.py .` and `python3 tools/tests/house_rules.py . <folder>`).
+5. Build from the top folder: `node offline/build.js`. Don't run `node tools/cli.js site site.json .` by itself: it leaves out offline play, and phones would keep the old games.
+6. Check it as web-mobile-apps' `AGENTS.md` step 6 says (`python3 tools/tests/phones.py .` and `python3 tools/tests/house_rules.py . <folder>`). Then run `python3 offline/test.py`, which opens every game with the connection cut.
 7. Run `git status`: only the files you meant to change should be listed. Commit and push to `main`.
 8. Update the game's row in the Apps Registry, and the drafts repository's README.
 
