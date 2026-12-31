@@ -1,4 +1,9 @@
-<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="manifest" href="manifest.webmanifest">
+<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style id="logo-css">
+/* logo beside the title, from Manifest 1.28 */
+:root{--logo:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2096%2096%22%3E%3Crect%20width%3D%2296%22%20height%3D%2296%22%20rx%3D%2220%22%20fill%3D%22%234C6848%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cdefs%3E%3Cpath%20id%3D%22b%22%20d%3D%22M18.75%2035.46h0M22.93%2035.46h0M27.11%2035.46h0M14.57%2039.64h0M31.28%2039.64h0M14.57%2043.82h0M31.28%2043.82h0M14.57%2048h0M31.28%2048h0M14.57%2052.18h0M31.28%2052.18h0M14.57%2056.36h0M31.28%2056.36h0M18.75%2060.54h0M22.93%2060.54h0M27.11%2060.54h0M39.64%2035.46h0M56.36%2035.46h0M39.64%2039.64h0M56.36%2039.64h0M39.64%2043.82h0M43.82%2043.82h0M56.36%2043.82h0M39.64%2048h0M48%2048h0M56.36%2048h0M39.64%2052.18h0M52.18%2052.18h0M56.36%2052.18h0M39.64%2056.36h0M56.36%2056.36h0M39.64%2060.54h0M56.36%2060.54h0M64.72%2035.46h0M68.89%2035.46h0M73.07%2035.46h0M77.25%2035.46h0M81.43%2035.46h0M64.72%2039.64h0M64.72%2043.82h0M64.72%2048h0M68.89%2048h0M73.07%2048h0M77.25%2048h0M64.72%2052.18h0M64.72%2056.36h0M64.72%2060.54h0M68.89%2060.54h0M73.07%2060.54h0M77.25%2060.54h0M81.43%2060.54h0%22%2F%3E%3C%2Fdefs%3E%3Cuse%20href%3D%22%23b%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%223.93%22%2F%3E%3Cuse%20href%3D%22%23b%22%20stroke%3D%22%234C6848%22%20stroke-width%3D%221.25%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
+.logo-h{--ls:56px;box-sizing:border-box;min-height:var(--ls);padding:6px 0 6px calc(var(--ls) + 12px);padding-block:max(0px,calc((var(--ls) - 1lh)/2));background:var(--logo) 0 50%/var(--ls) var(--ls) no-repeat;text-align:left;overflow-wrap:break-word}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="ONE">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -81,7 +86,7 @@ siteRibbon();})();</script>
 <title>One Way</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="A very small game. There is one direction.">
-<meta name="version" content="1.7 (31 Dec 2026)">
+<meta name="version" content="1.7.1 (31 Dec 2026)">
 <style>
 /* Layout: one full-screen scene. A ground line runs left to right, a blank stone waits near the right edge,
    and the interface whispers from the corners. The sky slowly shifts from fog toward dusk as you walk. */
@@ -244,7 +249,7 @@ body.playing #ribbon { display: none; }
   </svg>
 
   <div class="ui">
-    <h1 class="title">One Way</h1>
+    <h1 class="title logo-h">One Way</h1>
     <div></div>
     <div class="corner">
       <p class="hint" id="hint"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M5 5h24v24H5zM11 17h12M18 12l5 5-5 5"></path></svg><span id="hint-words">Hold → to walk.</span></p>
@@ -274,8 +279,9 @@ body.playing #ribbon { display: none; }
         </details>
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
-          <p><strong>Version 1.7</strong>, 31 Dec 2026</p>
+          <p><strong>Version 1.7.1</strong>, 31 Dec 2026</p>
           <ul>
+            <li><strong>1.7.1</strong> (31 Dec 2026): its logo now sits to the left of its title, and a title that wraps stays clear of it.</li>
             <li><strong>1.7</strong> (31 Dec 2026): the hint at the start shows a picture of what to hold: the → key, or a finger.</li>
             <li><strong>1.6</strong> (26 Dec 2026): on the website, a bar at the top has the way back and Share, before you walk and at the end. It hides while you walk.</li>
             <li><strong>1.5</strong> (24 Dec 2026): the credit now names where the game came from: Dave Schwartz and S. Katz’s Chaplain Game Jam slides. On Your Phone gives the game’s new address.</li>
@@ -694,7 +700,7 @@ body.playing #ribbon { display: none; }
     d.addEventListener("toggle", () => { ui[k] = d.open; try { localStorage.setItem(K, JSON.stringify(ui)); } catch (e) {} }); }); })();
 </script>
 
-<script id="hh-helper">/* Home Screen helper from Manifest 1.27.1 */
+<script id="hh-helper">/* Home Screen helper from Manifest 1.28 */
 (function(){
 /* ---------- home screen: helps people put the app on a phone's Home Screen ----------
    Works out where the page is running (iPhone or iPad, Android, a computer, inside another app's browser, already on the
