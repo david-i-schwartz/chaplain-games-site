@@ -81,7 +81,7 @@ siteRibbon();})();</script>
 <title>One Way</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="A very small game. There is one direction.">
-<meta name="version" content="1.6 (26 Dec 2026)">
+<meta name="version" content="1.7 (31 Dec 2026)">
 <style>
 /* Layout: one full-screen scene. A ground line runs left to right, a blank stone waits near the right edge,
    and the interface whispers from the corners. The sky slowly shifts from fog toward dusk as you walk. */
@@ -152,6 +152,8 @@ body {
 }
 .corner { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
 .hint { margin: 0; font-size: 14px; line-height: 1.4; color: var(--muted); transition: opacity 1.4s ease; }
+.hint { display: flex; align-items: center; gap: 8px; }
+.hint svg { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .hint.gone { opacity: 0; }
 .away {
   pointer-events: auto; margin-left: auto;
@@ -245,7 +247,7 @@ body.playing #ribbon { display: none; }
     <h1 class="title">One Way</h1>
     <div></div>
     <div class="corner">
-      <p class="hint" id="hint">Hold → to walk.</p>
+      <p class="hint" id="hint"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M5 5h24v24H5zM11 17h12M18 12l5 5-5 5"></path></svg><span id="hint-words">Hold → to walk.</span></p>
       <button class="away" id="away" type="button">walk away</button>
     </div>
   </div>
@@ -272,8 +274,9 @@ body.playing #ribbon { display: none; }
         </details>
         <details class="mini" data-ui="version">
           <summary>This Version</summary>
-          <p><strong>Version 1.6</strong>, 26 Dec 2026</p>
+          <p><strong>Version 1.7</strong>, 31 Dec 2026</p>
           <ul>
+            <li><strong>1.7</strong> (31 Dec 2026): the hint at the start shows a picture of what to hold: the → key, or a finger.</li>
             <li><strong>1.6</strong> (26 Dec 2026): on the website, a bar at the top has the way back and Share, before you walk and at the end. It hides while you walk.</li>
             <li><strong>1.5</strong> (24 Dec 2026): the credit now names where the game came from: Dave Schwartz and S. Katz’s Chaplain Game Jam slides. On Your Phone gives the game’s new address.</li>
             <li><strong>1.4</strong> (5 Dec 2026): Learn the Ideas, On Your Phone, This Version (once called About This Version) and Credits sit together in one About section at the end, and the game remembers which ones you left open.</li>
@@ -316,7 +319,11 @@ body.playing #ribbon { display: none; }
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const coarse = matchMedia("(pointer: coarse)");
 
-  if (coarse.matches) hint.textContent = "Press and hold to walk.";
+  if (coarse.matches) {
+    $("hint-words").textContent = "Press and hold to walk.";
+    // a finger pressing down
+    hint.querySelector("path").setAttribute("d", "M13 31c-1.500-4-6-7.500-6-10 0-2 2.700-2.700 4.700 0V9a2.400 2.400 0 0 1 4.800 0v8.500c0-2 4-2 4 .4 0-2 3.600-1.700 3.600.7 0-1.600 2.900-1.300 2.900 1V25c0 2.700-1.300 4.500-2 6zM8 9a6.200 6.200 0 0 1 12.200 0");
+  }
   if (CONFIG.credit) {
     // Text in {braces} becomes a link to CONFIG.contactUrl, opening in a new tab.
     const m = CONFIG.credit.match(/^(.*?)\{(.+?)\}(.*)$/);
@@ -687,7 +694,7 @@ body.playing #ribbon { display: none; }
     d.addEventListener("toggle", () => { ui[k] = d.open; try { localStorage.setItem(K, JSON.stringify(ui)); } catch (e) {} }); }); })();
 </script>
 
-<script id="hh-helper">/* Home Screen helper from Manifest 1.23 */
+<script id="hh-helper">/* Home Screen helper from Manifest 1.25 */
 (function(){
 /* ---------- home screen: helps people put the app on a phone's Home Screen ----------
    Works out where the page is running (iPhone or iPad, Android, a computer, inside another app's browser, already on the

@@ -1,4 +1,4 @@
-/* ---------- game: the shell every game shares (game core 0.6: a seeded clock for tests) ----------
+/* ---------- game: the shell every game shares (game core 0.9: picture instructions) ----------
    Taken from what Turkey Gets Away, Pablo vs. Oakley and Miko Finds Hazel share: the page, saving, sound, the
    thumbstick and round buttons, keys, pause, menus with folding help, the frame loop and a test hook. 0.2 adds the two
    layouts (upright and sideways), room for the DIS launcher's Back and Refresh buttons, a Turn Your Phone screen for a game
@@ -9,6 +9,10 @@
    0.6 (Kit request 16): a test can seed the game's random numbers (__gamecore.seed), step the game at a fixed timestep
    (__gamecore.step) and compare a short hash of its state (__gamecore.hash), so a scripted playthrough gives the same
    frame every time. Use rand() or rnd(a,b) for the game's random numbers and GAME.state for what the hash covers.
+   0.8 (Kit requests 21, 22 and 24): saveFile (core/save.js) for games that save a file; while a phone's keyboard is open, view is
+   the room above it, and the top bar and the menus stay there too; hud.wide in the spec for a top bar the width of the screen.
+   0.9 (Kit request 33): picture instructions (core/pics.js): a game that sets GAME.pics shows How to Play as pictures, on the menu
+   and on the pause screen, and its words fold up under In Words.
    The game's own code (APP CODE) fills in the GAME hooks below. Don't edit this part in a game file:
    change it in the kit, so every game gets the change. */
 const $=id=>document.getElementById(id);
@@ -80,6 +84,9 @@ const GAME={
   stick:null,       /* (stick) => the thumbstick moved: stick.x and stick.y run from -1 to 1 (0 near the middle); stick.on */
   clearInput:null,  /* () => let go of everything held (the window lost focus, the game paused) */
   how:null,         /* () => markup for How to Play; the core adds the silent-switch tip */
+  pics:null,        /* () => [pictures] that teach the game (see core/pics.js: {cap, alt, draw or show}); GAME.how is then the text under In Words */
+  picsAs:null,      /* 'screen' (all at once) or 'cards' (one at a time); left out, up to six share one screen */
+  keyNames:null,    /* {J: 'Space'}: the key that does what a touch button does, for the pictures on a computer; left out, it is the button's id */
   menuNotes:null,   /* () => markup under Play on the menu: a best score, or that this browser isn't saving */
   sections:[],      /* the game's own menu sections, after How to Play: {id, title, html: markup or () => markup, open} */
   panel:null,       /* (name) => markup for the game's own screens (a win, out of lives); showPanel(name) shows one. Opened from the launcher,
@@ -101,9 +108,26 @@ const GAME={
    the play area: upright phones and tablets), 'float' (touch controls in the bottom corners over it: sideways phones) or
    'pad' (a bar of buttons along the bottom, from controls.pad: the play area ends where the bar starts);
    view.upright (taller than wide) and view.hub (the DIS bar is showing). SPEC.layout says how much room each mode leaves
-   under the play area for thumbs: {deck, float, keys}. */
+   under the play area for thumbs: {deck, float, keys}.
+   view.keyboard (0.8) is how tall a phone's keyboard is while the player types in a text box, otherwise 0. While it's open, view is
+   the room above it, the thumb controls are put away, and view.mode and view.upright stay as they were. */
 const LAY=SPEC.layout,ORIENT=SPEC.orientation;
-const view={x:0,y:0,w:0,h:0,mode:'keys',upright:true,hub:false};
+const view={x:0,y:0,w:0,h:0,mode:'keys',upright:true,hub:false,keyboard:0};
+/* the keyboard (Kit request 22): it covers the page without changing innerHeight on most phones, so it is measured with visualViewport.
+   Some browsers shrink the page instead: fullH remembers how tall it was, so typing never looks like the phone was turned. The browser may
+   also slide the page up to show the box, so the part that can be seen runs from top to end. A change under 100 px is an address bar. */
+let fullW=0,fullH=0,typedAt=-1e9;
+const TYPE_IN='textarea,input:not([type=button]):not([type=submit]):not([type=reset]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=image]),[contenteditable]:not([contenteditable="false"])';
+const typingIn=()=>{const a=document.activeElement;return a&&a.matches&&a.matches(TYPE_IN)?a:null};
+function keyboardNow(){
+  const vv=window.visualViewport,w=window.innerWidth,h=window.innerHeight,now=performance.now(),box=typingIn();
+  if(box)typedAt=now;
+  if(w!==fullW||h>fullH||(!box&&now-typedAt>1000)){fullW=w;fullH=h}
+  const tall=Math.round(fullH-(vv?Math.min(h,vv.height*vv.scale):h));   /* times scale, so zooming in isn't a keyboard */
+  if(!box||tall<100)return{tall:0,top:0,end:h};
+  const top=vv?Math.max(0,vv.offsetTop):0;
+  return{tall,top,end:vv?Math.min(h,top+vv.height):h};
+}
 let W=0,H=0,DPR=1,hudB=60,safeT=0,safeB=0,safeL=0,safeR=0,touchUI=false;
 /* The site's launcher (DIS) adds Back and Refresh buttons at the top left (#hh-bar) when a game is opened from it on a Home Screen.
    Keep the top bar and the menus clear of them: slide the top bar over if there's room (sideways phones, computers),
@@ -134,14 +158,17 @@ function layout(){
   cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
   const sf=getComputedStyle($('safe'));   /* measured, because env() alone can't be read from script */
   safeT=parseFloat(sf.paddingTop)||0;safeB=parseFloat(sf.paddingBottom)||0;safeL=parseFloat(sf.paddingLeft)||0;safeR=parseFloat(sf.paddingRight)||0;
+  const kb=keyboardNow(),root=document.documentElement.style;
+  document.body.classList.toggle('typing',kb.tall>0);   /* game.css keeps the top bar and the menus between these two, and hides the thumb controls */
+  if(kb.tall){root.setProperty('--kb-top',kb.top+'px');root.setProperty('--kb-under',(H-kb.end)+'px')}
   document.body.dataset.ctl=ctl;          /* body[data-ctl=pad] or body[data-ctl=stick]: set first, so the bar of buttons can be measured */
   view.hub=clearCorner();
   hudB=$('hud').getBoundingClientRect().bottom||60;
-  view.upright=H>=W;
-  view.mode=!touchUI?'keys':ctl==='pad'?'pad':W>H&&H<520?'float':'deck';
+  view.upright=fullH>=W;view.keyboard=kb.tall;
+  view.mode=!touchUI?'keys':ctl==='pad'?'pad':W>fullH&&fullH<520?'float':'deck';
   /* where the play area ends: above the bar of buttons (measured) in pad mode, otherwise a set room under it */
   const padTop=view.mode==='pad'&&padEl?padEl.getBoundingClientRect().top:0;
-  const endY=view.mode==='pad'?(padTop||H-LAY.deck):H-LAY[view.mode]-safeB;
+  const endY=kb.tall?kb.end:view.mode==='pad'?(padTop||H-LAY.deck):H-LAY[view.mode]-safeB;
   view.x=safeL;view.w=Math.max(0,W-safeL-safeR);view.y=hudB;view.h=Math.max(0,endY-hudB);
   document.body.dataset.mode=view.mode;   /* so a game's CSS can follow it: body[data-mode=float] */
   placeStick();
@@ -152,7 +179,7 @@ function layout(){
 let turned=false;
 function checkTurn(){
   const t=$('turn');if(!t)return;
-  const wrong=touchUI&&(ORIENT==='upright'?W>H&&H<520:ORIENT==='sideways'?H>W&&W<520:false);
+  const wrong=touchUI&&(ORIENT==='upright'?W>fullH&&fullH<520:ORIENT==='sideways'?fullH>W&&W<520:false);
   if(wrong===turned)return;
   turned=wrong;t.hidden=!wrong;
   if(wrong){pause();say(t.textContent.trim())}
@@ -263,8 +290,12 @@ const musicLabel=()=>'Music: '+(musicOn?'On':'Off');
 const soundRow=where=>soundBtn()+(SPEC.music?'<button class="b" data-a="music" aria-pressed="'+musicOn+'">'+musicLabel()+'</button>':'')
   +(both?'<button class="b" data-a="ctl">'+ctlLabel()+'</button>':'')+(GAME.moreButtons?GAME.moreButtons(where)||'':'');
 const body=x=>typeof x==='function'?x():(x||'');
+const howText=()=>body(GAME.how)+'<p class="muted">No sound on a phone? Turn off its silent switch.</p>'+(PAD_IDS.length||SPEC.controls&&SPEC.controls.stick?'<p class="muted">A game controller works too: the stick or the D-pad moves, '+PAD_IDS.slice(0,4).map((id,i)=>['A','B','X','Y'][i]+' is '+esc(padName(id))).join(', ')+(PAD_IDS.length?', and ':'')+'Start pauses.</p>':'');
+/* 0.9: with GAME.pics, the pictures teach and the words fold up under them */
+const hasPics=()=>typeof PICS!=='undefined'&&!!GAME.pics;
+const howHtml=()=>hasPics()?PICS.show(GAME.pics,GAME.picsAs)+PICS.words(howText()):howText();
 function allSections(){
-  const s=[{id:'how',title:'How to Play',open:true,html:()=>body(GAME.how)+'<p class="muted">No sound on a phone? Turn off its silent switch.</p>'+(PAD_IDS.length||SPEC.controls&&SPEC.controls.stick?'<p class="muted">A game controller works too: the stick or the D-pad moves, '+PAD_IDS.slice(0,4).map((id,i)=>['A','B','X','Y'][i]+' is '+esc(padName(id))).join(', ')+(PAD_IDS.length?', and ':'')+'Start pauses.</p>':'')}];
+  const s=[{id:'how',title:'How to Play',open:true,html:howHtml}];
   for(const g of GAME.sections||[])if(g&&/^\w{1,30}$/.test(g.id))s.push(g);
   const M=SPEC.make;
   if(M&&M.tools&&M.tools.length)s.push({id:'make',title:'Make Your Own Game',html:()=>(M.intro?'<p>'+esc(M.intro)+'</p>':'')+'<ul class="links">'
@@ -298,7 +329,7 @@ function showPanel(name){
   $('hud').classList.toggle('hide',on);$('touch').classList.toggle('hide',on);if(padEl)padEl.classList.toggle('hide',on);
   if(!on){pn.innerHTML='';placeStick();focusIn(cv);return}
   const h=name==='menu'?menuHtml():name==='paused'?'<h2 id="pt">Paused</h2><div class="row"><button class="b go" data-a="resume">Keep Playing</button></div>'
-    +'<div class="row">'+soundRow('paused')+'<button class="b" data-a="menu">Menu</button></div><div class="hubrow words" data-hub="words" data-hub-class="b"></div>'
+    +'<div class="row">'+soundRow('paused')+'<button class="b" data-a="menu">Menu</button></div>'+(hasPics()?'<details class="howp"><summary>How to Play</summary><div>'+howHtml()+'</div></details>':'')+'<div class="hubrow words" data-hub="words" data-hub-class="b"></div>'
     :name==='leave'?leaveHtml():GAME.panel?(GAME.panel(name)||'')+(GAME.hubOn&&GAME.hubOn(name)===false?'':'<div class="hubrow words" data-hub="back" data-hub-class="b"></div>'):'';
   pn.innerHTML=h;if(homeHint.fill)homeHint.fill(pn);pn.setAttribute('role','dialog');pn.setAttribute('aria-labelledby','pt');pn.scrollTop=0;
   const slot=pn.querySelector('[data-home]');if(slot&&homeBox)slot.appendChild(homeBox);
@@ -354,7 +385,16 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(GAME.key)GAME.key(e.key,false,e)});
 addEventListener('blur',letGo);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-addEventListener('resize',layout);
+/* 0.8: the keyboard opened, closed or slid the page: lay out again, let go of what was held, and keep the box being typed in on show */
+function showBox(){const a=typingIn();if(!a||!view.keyboard)return;const k=keyboardNow(),r=a.getBoundingClientRect();
+  if(r.top<k.top+4||r.bottom>k.end-4)a.scrollIntoView({block:'nearest'})}
+function relayout(){const was=view.keyboard;layout();if(view.keyboard&&!was)letGo();if(view.keyboard!==was)showBox()}
+let kbSeen='',kbWait=0;
+function kbCheck(){kbWait=0;const k=keyboardNow(),s=k.tall?k.tall+','+k.top+','+k.end:'';if(s===kbSeen)return;kbSeen=s;relayout()}
+const kbSoon=()=>{if(!kbWait)kbWait=requestAnimationFrame(kbCheck)};
+if(window.visualViewport)for(const t of['resize','scroll'])visualViewport.addEventListener(t,kbSoon);
+addEventListener('focusin',()=>{if(view.keyboard)showBox();else kbSoon()});
+addEventListener('resize',relayout);
 addEventListener('load',layout);
 /* the DIS bar can arrive or leave after the page is drawn */
 try{new MutationObserver(ms=>{if(ms.some(m=>[...m.addedNodes,...m.removedNodes].some(n=>n.id==='hh-bar')))layout()}).observe(document.body,{childList:true})}catch(e){}
